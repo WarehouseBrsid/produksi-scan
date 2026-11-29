@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Scan Istirahat</title>
+<!--
+  HALAMAN SCAN ISTIRAHAT (HP KARYAWAN)  - file STATIS, dipasang di hosting HTTPS (GitHub Pages), bukan di Apps Script.
+  Kenapa: kamera tidak bisa dibuka di dalam Web App Apps Script. Halaman ini bicara ke Web App lewat fetch (doPost).
+
+  CARA KERJA
+    1) Label istirahat berisi link  <alamat halaman>#a=<alamat Web App /exec>&k=<kode label>.
+       Karyawan memindai label dengan kamera bawaan HP (atau tombol "Buka kamera" di halaman ini), halaman terbuka.
+    2) Pertama kali: login email + password (dari sheet Akun). Token 30 hari disimpan di HP -> berikutnya tanpa login.
+    3) Halaman menampilkan status hari ini dan satu tombol besar: MULAI atau SELESAI istirahat (bergantian otomatis, server yang menentukan).
+    4) Setelah berhasil, kode di alamat dihapus supaya refresh tidak mengirim ulang.
+  PERAWATAN: tidak ada rahasia di file ini. Ganti alamat hosting -> ubah SCAN_URL di menu Istirahat HP lalu cetak ulang label.
+-->
+<style>
+:root{--bg:#0B1220;--card:#111A2E;--line:#1F2A44;--tx:#E6EAF2;--mut:#93A0B8;--acc:#2563EB;--ok:#10B981;--warn:#F59E0B;--bad:#EF4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100%}
+body{padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+header{display:flex;gap:12px;align-items:center;margin:6px 0 18px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#06B6D4);display:grid;place-items:center;font-weight:800}
+h1{font-size:17px;margin:0}.sub{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 6px}
+input{width:100%;font:inherit;font-size:16px;color:var(--tx);background:#0C1426;border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+input:focus{border-color:var(--acc)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;color:#fff;background:var(--acc);width:100%}
+button.gh{background:transparent;border:1px solid var(--line);color:var(--tx)}
+button.ok{background:var(--ok)}button.big{padding:22px 16px;font-size:20px;border-radius:18px}
+button:disabled{opacity:.55}
+.err{color:var(--bad);font-size:13.5px;margin-top:10px;min-height:18px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.row:last-child{border-bottom:0}.mono{font-variant-numeric:tabular-nums}
+.nama{font-size:20px;font-weight:800}.mut{color:var(--mut)}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.p-ok{background:rgba(16,185,129,.15);color:var(--ok)}.p-warn{background:rgba(245,158,11,.15);color:var(--warn)}.p-bad{background:rgba(239,68,68,.15);color:var(--bad)}
+.hasil{text-align:center;padding:26px 18px}.hasil .ic{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:38px;font-weight:800}
+.hasil.ok .ic{background:rgba(16,185,129,.15);color:var(--ok)}.hasil.bad .ic{background:rgba(239,68,68,.15);color:var(--bad)}
+.hasil .t{font-size:22px;font-weight:800}.hasil .j{font-size:34px;font-weight:800;margin:6px 0}.hasil .i{color:var(--mut);margin:6px 0 16px}
+video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
+.note{background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.3);color:#BFD2FF;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+.hide{display:none!important}.foot{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin-top:16px}
+.foot a{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><div class="logo">A</div><div><h1>Scan Istirahat</h1><div class="sub">Absensi Bedroomstore</div></div></header>
+
+<!-- LOGIN -->
+<section id="vLogin" class="hide">
+  <div class="card">
+    <b>Masuk (cukup sekali)</b>
+    <div class="sub" style="margin-top:4px">Pakai email dan password dari admin. Sesudah ini HP ini langsung masuk.</div>
+    <label for="em">Email</label><input id="em" type="email" inputmode="email" autocomplete="username" autocapitalize="none">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button id="bLogin" style="margin-top:8px">Masuk</button>
+  </div>
+</section>
+
+<!-- BERANDA -->
+<section id="vHome" class="hide">
+  <div class="card">
+    <div class="nama" id="hNama"></div><div class="sub" id="hSub"></div>
+    <div id="hLog" style="margin-top:12px"></div>
+  </div>
+  <div id="hAksi"></div>
+  <div class="foot"><span id="hVer">Hari ini</span><a href="#" id="bKeluar">Keluar</a></div>
+</section>
+
+<!-- KAMERA -->
+<section id="vCam" class="hide">
+  <div class="card"><video id="vid" playsinline muted></video><div class="sub" style="margin-top:10px">Arahkan ke QR label istirahat.</div><div class="err" id="cerr"></div></div>
+  <button class="gh" id="bCamTutup">Batal</button>
+</section>
+
+<!-- HASIL -->
+<section id="vHasil" class="hide">
+  <div class="card hasil" id="hasilBox"><div class="ic" id="hIc"></div><div class="t" id="hT"></div><div class="j mono" id="hJ"></div><div class="i" id="hI"></div>
+    <button id="bHasil">Selesai</button></div>
+</section>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var LS={g:function(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},d:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+var SS={g:function(k){try{return sessionStorage.getItem(k)||''}catch(e){return ''}},s:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},d:function(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+var K_TOK='ist_tok',K_API='ist_api';
+var api=LS.g(K_API),kode=SS.g('ist_k'),stat=null,sid='',stream=null,timerCam=null;
+
+/* ---- baca alamat (#a=...&k=...), simpan, lalu bersihkan dari URL ---- */
+function bacaParam(teks){
+  var o={};try{var u=null;try{u=new URL(teks)}catch(e){}
+    var h=(u?u.hash:teks).replace(/^#/,''),q=u?u.search.replace(/^\?/,''):'';
+    [h,q].forEach(function(p){if(!p)return;p.split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))})});
+    if(!o.k){var m=String(teks).match(/[#&?]k=([A-Za-z0-9]{6,24})/);if(m)o.k=m[1]}
+  }catch(e){}
+  return o;
+}
+function terapkanParam(o){
+  if(o.a&&/^https:\/\/script\.google\.com\//.test(o.a)){api=o.a;LS.s(K_API,api)}
+  if(o.k&&/^[A-Za-z0-9]{6,24}$/.test(o.k)){kode=o.k;SS.s('ist_k',kode);sid=''}
+}
+terapkanParam(bacaParam(location.hash));
+if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+
+function tampil(id){['vLogin','vHome','vCam','vHasil'].forEach(function(v){$('#'+v).classList.toggle('hide',v!==id)})}
+function acak(){try{return crypto.randomUUID().slice(0,18)}catch(e){return String(Date.now())+Math.random().toString(36).slice(2,8)}}
+
+/* ---- panggil server ---- */
+function panggil(aksi,data){
+  if(!api)return Promise.resolve({ok:false,pesan:'Alamat sistem belum diketahui. Scan label istirahat dengan kamera HP sekali dulu.'});
+  var ctl=('AbortController' in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
+  var body=Object.assign({aksi:aksi,token:LS.g(K_TOK)},data||{});
+  return fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.auth){LS.d(K_TOK);}return j})
+    .catch(function(){clearTimeout(tm);return{ok:false,net:true,pesan:'Tidak ada koneksi internet atau sistem lambat. Coba lagi.'}});
+}
+
+/* ---- login ---- */
+$('#bLogin').onclick=function(){
+  var b=$('#bLogin'),em=$('#em').value.trim(),pw=$('#pw').value;$('#lerr').textContent='';
+  if(!em||!pw){$('#lerr').textContent='Isi email dan password';return}
+  b.disabled=true;b.textContent='Masuk...';
+  panggil('login',{email:em,pw:pw,token:''}).then(function(r){
+    b.disabled=false;b.textContent='Masuk';
+    if(!r.ok){$('#lerr').textContent=r.pesan||'Gagal masuk';return}
+    LS.s(K_TOK,r.token);$('#pw').value='';mulai();
+  });
+};
+$('#pw').onkeydown=function(e){if(e.key==='Enter')$('#bLogin').click()};
+$('#bKeluar').onclick=function(e){e.preventDefault();LS.d(K_TOK);stat=null;tampil('vLogin')};
+
+/* ---- beranda ---- */
+var LABEL_TIPE={'Masuk':'Masuk','Istirahat Mulai':'Mulai istirahat','Istirahat Selesai':'Selesai istirahat','Pulang':'Pulang'};
+function gambarHome(){
+  var s=stat;$('#hNama').textContent=s.nama;$('#hSub').textContent=s.divisi+' · '+s.tanggal;
+  var log=$('#hLog');log.textContent='';
+  if(!s.scans.length){var e=document.createElement('div');e.className='mut';e.textContent='Belum ada scan hari ini';log.appendChild(e)}
+  s.scans.forEach(function(x){var r=document.createElement('div');r.className='row';var a=document.createElement('span');a.textContent=LABEL_TIPE[x.tipe]||x.tipe;var b=document.createElement('b');b.className='mono';b.textContent=x.jam;r.appendChild(a);r.appendChild(b);log.appendChild(r)});
+  var ak=$('#hAksi');ak.textContent='';
+  function note(t,cls){var d=document.createElement('div');d.className='note';if(cls){d.style.cssText=cls}d.textContent=t;ak.appendChild(d)}
+  function tombol(t,cls,fn){var b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;ak.appendChild(b);return b}
+  if(kode&&s.berikut){
+    note('Label istirahat terbaca ✓. Ketuk tombol di bawah untuk mencatat.');
+    tombol(s.berikut==='Istirahat Mulai'?'MULAI ISTIRAHAT':'SELESAI ISTIRAHAT','big ok',function(){kirim(this)});
+  }else if(kode&&s.alasan){
+    note(s.alasan,'background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:#FCD34D');
+    tombol('Tutup','gh',function(){kode='';SS.d('ist_k');gambarHome()});
+  }else{
+    note(s.berikut?'Berikutnya: '+(s.berikut==='Istirahat Mulai'?'mulai istirahat':'selesai istirahat')+'. Scan label istirahat untuk mencatat.':(s.alasan||'Scan label istirahat untuk mencatat.'));
+    if(s.berikut&&('BarcodeDetector' in window)&&navigator.mediaDevices)tombol('Buka kamera untuk scan label','',bukaKamera);
+    tombol('Segarkan','gh',function(){mulai()});
+  }
+}
+function mulai(){
+  if(!LS.g(K_TOK)){tampil('vLogin');return}
+  tampil('vHome');$('#hNama').textContent='Memuat...';$('#hSub').textContent='';$('#hLog').textContent='';$('#hAksi').textContent='';
+  panggil('status').then(function(r){
+    if(r.auth){tampil('vLogin');$('#lerr').textContent='Sesi berakhir, silakan masuk lagi';return}
+    if(!r.ok){
+      var a=$('#hAksi');a.textContent='';var n=document.createElement('div');n.className='note';n.style.cssText='background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#FCA5A5';n.textContent=r.pesan;a.appendChild(n);
+      var b=document.createElement('button');b.className='gh';b.textContent='Coba lagi';b.onclick=mulai;a.appendChild(b);$('#hNama').textContent='';return}
+    stat=r;gambarHome();
+  });
+}
+
+/* ---- kirim scan ---- */
+function kirim(btn){
+  if(!sid)sid=acak();btn.disabled=true;btn.textContent='Mencatat...';
+  panggil('ist',{kode:kode,sid:sid}).then(function(r){
+    if(r.auth){tampil('vLogin');$('#lerr').textContent='Sesi berakhir, silakan masuk lagi';return}
+    if(r.net){btn.disabled=false;btn.textContent='COBA LAGI';return}            // sid sama dipakai ulang: server tidak menulis dobel
+    kode='';SS.d('ist_k');sid='';
+    hasil(r);
+  });
+}
+function hasil(r){
+  var box=$('#hasilBox');box.className='card hasil '+(r.ok?'ok':'bad');
+  $('#hIc').textContent=r.ok?'✓':'!';
+  $('#hT').textContent=r.ok?(r.tipe==='Istirahat Mulai'?'Mulai istirahat':'Selesai istirahat'):(r.duplikat?'Sudah tercatat barusan':'Tidak bisa dicatat');
+  $('#hJ').textContent=r.ok?r.jam:'';
+  $('#hI').textContent=r.ok?(r.info||''):(r.pesan||'Coba lagi');
+  tampil('vHasil');
+}
+$('#bHasil').onclick=function(){mulai()};
+
+/* ---- kamera (opsional: hanya bila browser punya BarcodeDetector, mis. Chrome Android) ---- */
+function tutupKamera(){clearInterval(timerCam);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+function bukaKamera(){
+  tampil('vCam');$('#cerr').textContent='';
+  var det=new window.BarcodeDetector({formats:['qr_code']}),v=$('#vid');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(s){
+    stream=s;v.srcObject=s;v.play();
+    timerCam=setInterval(function(){
+      if(v.readyState<2)return;
+      det.detect(v).then(function(h){
+        if(!h||!h.length)return;var o=bacaParam(h[0].rawValue||'');
+        if(o.k){tutupKamera();terapkanParam(o);mulai()}
+      }).catch(function(){});
+    },250);
+  }).catch(function(){$('#cerr').textContent='Kamera tidak bisa dibuka. Pakai kamera bawaan HP untuk memindai label.'});
+}
+$('#bCamTutup').onclick=function(){tutupKamera();mulai()};
+
+/* ---- link label dibuka lagi pada tab yang sudah terbuka (hanya #hash berubah, halaman tidak dimuat ulang) ---- */
+window.addEventListener('hashchange',function(){
+  if(!location.hash)return;
+  terapkanParam(bacaParam(location.hash));
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  tutupKamera();
+  if(LS.g(K_TOK))mulai();else tampil('vLogin');
+});
+
+/* ---- start ---- */
+if(LS.g(K_TOK))mulai();else tampil('vLogin');
+})();
+</script>
+</body>
+</html>

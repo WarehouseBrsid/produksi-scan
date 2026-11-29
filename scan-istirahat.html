@@ -235,7 +235,11 @@ window.addEventListener('hashchange',function(){
 
 /* ---- start ---- */
 if(LS.g(K_TOK))mulai();else tampil('vLogin');
-if(!api)$('#lerr').textContent='Buka link yang dikirim admin (berisi #a=...) sekali supaya HP ini mengenali sistem.';
+if(!api){   /* halaman dibuka polos & HP belum mengenal sistem: jangan biarkan orang mengisi form yang pasti gagal */
+  $('#lerr').textContent='';
+  var bx=document.querySelector('#vLogin .card');
+  if(bx)bx.innerHTML='<b>Satu langkah dulu</b><div class="sub" style="margin-top:6px">HP ini belum mengenal sistem. Buka <b>link scan yang dikirim admin</b> (dari grup WhatsApp) <b>sekali saja</b>, lalu login di situ. Sesudahnya halaman ini bisa dibuka dari mana pun tanpa langkah ini.</div>';
+}
 })();
 </script>
 </body>

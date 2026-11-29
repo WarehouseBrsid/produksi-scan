@@ -7,15 +7,16 @@
 <title>Scan Istirahat</title>
 <!--
   HALAMAN SCAN ISTIRAHAT (HP KARYAWAN)  - file STATIS, dipasang di hosting HTTPS (GitHub Pages), bukan di Apps Script.
-  Kenapa: kamera tidak bisa dibuka di dalam Web App Apps Script. Halaman ini bicara ke Web App lewat fetch (doPost).
+  Kenapa: kamera/akses langsung ke Web App Apps Script dari HP lebih rumit; halaman statis ini bicara ke Web App lewat fetch (doPost).
 
-  CARA KERJA
-    1) Label istirahat berisi link  <alamat halaman>#a=<alamat Web App /exec>&k=<kode label>.
-       Karyawan memindai label dengan kamera bawaan HP (atau tombol "Buka kamera" di halaman ini), halaman terbuka.
-    2) Pertama kali: login email + password (dari sheet Akun). Token 30 hari disimpan di HP -> berikutnya tanpa login.
+  CARA KERJA (Tahap 7: TANPA scan QR)
+    1) Admin membagikan SATU link (dari menu Istirahat HP): <alamat halaman>#a=<alamat Web App /exec>. Karyawan cukup membukanya.
+       Alamat sistem otomatis diingat di HP, jadi sesudah itu cukup buka halaman ini (atau ikon di layar utama) tanpa tambahan apa pun.
+    2) Pertama kali: login email + password dari admin. Token disimpan di HP (180 hari, diperpanjang otomatis tiap dipakai) -> TIDAK login lagi.
     3) Halaman menampilkan status hari ini dan satu tombol besar: MULAI atau SELESAI istirahat (bergantian otomatis, server yang menentukan).
-    4) Setelah berhasil, kode di alamat dihapus supaya refresh tidak mengirim ulang.
-  PERAWATAN: tidak ada rahasia di file ini. Ganti alamat hosting -> ubah SCAN_URL di menu Istirahat HP lalu cetak ulang label.
+    4) Mode ketat (Pengaturan Istirahat_Wajib_Label = YA): karyawan wajib memindai label istirahat dulu. Link label masih berfungsi.
+  OPSIONAL: isi API_URL di bawah dengan alamat Web App (/exec) supaya link polos (tanpa #a=...) juga langsung bisa dipakai di HP mana pun.
+  PERAWATAN: tidak ada rahasia di file ini (alamat Web App bukan rahasia; yang melindungi adalah login). Ganti hosting -> ubah SCAN_URL di menu Istirahat HP.
 -->
 <style>
 :root{--bg:#0B1220;--card:#111A2E;--line:#1F2A44;--tx:#E6EAF2;--mut:#93A0B8;--acc:#2563EB;--ok:#10B981;--warn:#F59E0B;--bad:#EF4444}
@@ -55,7 +56,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:
 <section id="vLogin" class="hide">
   <div class="card">
     <b>Masuk (cukup sekali)</b>
-    <div class="sub" style="margin-top:4px">Pakai email dan password dari admin. Sesudah ini HP ini langsung masuk.</div>
+    <div class="sub" style="margin-top:4px">Pakai email dan password dari admin. Cukup sekali: sesudah ini HP ini langsung masuk, tidak perlu login lagi.</div>
     <label for="em">Email</label><input id="em" type="email" inputmode="email" autocomplete="username" autocapitalize="none">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
     <div class="err" id="lerr"></div>
@@ -70,7 +71,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:
     <div id="hLog" style="margin-top:12px"></div>
   </div>
   <div id="hAksi"></div>
-  <div class="foot"><span id="hVer">Hari ini</span><a href="#" id="bKeluar">Keluar</a></div>
+  <div class="foot"><span id="hVer">Tip: Chrome ⋮ → Tambahkan ke layar utama</span><a href="#" id="bKeluar">Keluar</a></div>
 </section>
 
 <!-- KAMERA -->
@@ -91,8 +92,9 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:
 var $=function(s){return document.querySelector(s)};
 var LS={g:function(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},d:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 var SS={g:function(k){try{return sessionStorage.getItem(k)||''}catch(e){return ''}},s:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},d:function(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+var API_URL='';   /* OPSIONAL: isi dengan alamat Web App /exec dari menu Istirahat HP, contoh 'https://script.google.com/macros/s/xxxx/exec' */
 var K_TOK='ist_tok',K_API='ist_api';
-var api=LS.g(K_API),kode=SS.g('ist_k'),stat=null,sid='',stream=null,timerCam=null;
+var api=LS.g(K_API)||API_URL,kode=SS.g('ist_k'),stat=null,sid='',stream=null,timerCam=null;
 
 /* ---- baca alamat (#a=...&k=...), simpan, lalu bersihkan dari URL ---- */
 function bacaParam(teks){
@@ -115,11 +117,11 @@ function acak(){try{return crypto.randomUUID().slice(0,18)}catch(e){return Strin
 
 /* ---- panggil server ---- */
 function panggil(aksi,data){
-  if(!api)return Promise.resolve({ok:false,pesan:'Alamat sistem belum diketahui. Scan label istirahat dengan kamera HP sekali dulu.'});
+  if(!api)return Promise.resolve({ok:false,pesan:'Alamat sistem belum diketahui. Buka link dari admin sekali (link yang berisi #a=...).'});
   var ctl=('AbortController' in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
   var body=Object.assign({aksi:aksi,token:LS.g(K_TOK)},data||{});
   return fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
-    .then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.auth){LS.d(K_TOK);}return j})
+    .then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.tokenBaru)LS.s(K_TOK,j.tokenBaru);if(j&&j.auth){LS.d(K_TOK);}return j})
     .catch(function(){clearTimeout(tm);return{ok:false,net:true,pesan:'Tidak ada koneksi internet atau sistem lambat. Coba lagi.'}});
 }
 
@@ -131,7 +133,9 @@ $('#bLogin').onclick=function(){
   panggil('login',{email:em,pw:pw,token:''}).then(function(r){
     b.disabled=false;b.textContent='Masuk';
     if(!r.ok){$('#lerr').textContent=r.pesan||'Gagal masuk';return}
-    LS.s(K_TOK,r.token);$('#pw').value='';mulai();
+    LS.s(K_TOK,r.token);$('#pw').value='';
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   /* minta browser jangan menghapus login */
+    mulai();
   });
 };
 $('#pw').onkeydown=function(e){if(e.key==='Enter')$('#bLogin').click()};
@@ -147,15 +151,26 @@ function gambarHome(){
   var ak=$('#hAksi');ak.textContent='';
   function note(t,cls){var d=document.createElement('div');d.className='note';if(cls){d.style.cssText=cls}d.textContent=t;ak.appendChild(d)}
   function tombol(t,cls,fn){var b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;ak.appendChild(b);return b}
-  if(kode&&s.berikut){
-    note('Label istirahat terbaca ✓. Ketuk tombol di bawah untuk mencatat.');
-    tombol(s.berikut==='Istirahat Mulai'?'MULAI ISTIRAHAT':'SELESAI ISTIRAHAT','big ok',function(){kirim(this)});
-  }else if(kode&&s.alasan){
-    note(s.alasan,'background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:#FCD34D');
-    tombol('Tutup','gh',function(){kode='';SS.d('ist_k');gambarHome()});
+  var WARN='background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:#FCD34D';
+  var ketat=!!s.wajibLabel;
+  if(s.berikut&&(!ketat||kode)){
+    var teks=s.berikut==='Istirahat Mulai'?'MULAI ISTIRAHAT':'SELESAI ISTIRAHAT';
+    note(ketat?'Label istirahat terbaca ✓. Ketuk tombol di bawah untuk mencatat.':'Ketuk tombol di bawah tepat saat '+(s.berikut==='Istirahat Mulai'?'mulai':'selesai')+' istirahat.');
+    tombol(teks,'big ok',function(){
+      ak.textContent='';
+      note('Catat '+teks.toLowerCase()+' sekarang?');
+      tombol('Ya, catat','big ok',function(){kirim(this)});
+      tombol('Batal','gh',function(){gambarHome()});
+    });
+  }else if(s.alasan){
+    note(s.alasan,WARN);
+    tombol('Segarkan','gh',function(){mulai()});
+  }else if(s.berikut&&ketat){
+    note('Berikutnya: '+(s.berikut==='Istirahat Mulai'?'mulai istirahat':'selesai istirahat')+'. Scan label istirahat untuk mencatat.');
+    if(('BarcodeDetector' in window)&&navigator.mediaDevices)tombol('Buka kamera untuk scan label','',bukaKamera);
+    tombol('Segarkan','gh',function(){mulai()});
   }else{
-    note(s.berikut?'Berikutnya: '+(s.berikut==='Istirahat Mulai'?'mulai istirahat':'selesai istirahat')+'. Scan label istirahat untuk mencatat.':(s.alasan||'Scan label istirahat untuk mencatat.'));
-    if(s.berikut&&('BarcodeDetector' in window)&&navigator.mediaDevices)tombol('Buka kamera untuk scan label','',bukaKamera);
+    note('Belum ada langkah istirahat berikutnya.',WARN);
     tombol('Segarkan','gh',function(){mulai()});
   }
 }
@@ -220,6 +235,7 @@ window.addEventListener('hashchange',function(){
 
 /* ---- start ---- */
 if(LS.g(K_TOK))mulai();else tampil('vLogin');
+if(!api)$('#lerr').textContent='Buka link yang dikirim admin (berisi #a=...) sekali supaya HP ini mengenali sistem.';
 })();
 </script>
 </body>

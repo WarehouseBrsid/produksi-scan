@@ -45,7 +45,7 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
 .lres{max-height:240px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:4px}.lpick{appearance:none;text-align:left;border:1px solid var(--border-input);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.lpick span{display:block;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',ui-monospace,monospace}.lpick:hover{border-color:var(--accent-primary)}
 .rowp{margin-top:6px;padding:8px;border:1px dashed var(--border-input);border-radius:10px}.tag.c{background:rgba(239,68,68,.14);color:#FCA5A5}
 </style></head><body>
-<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v14</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span></header>
+<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v15</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span></header>
 <main id="main"></main>
 <div id="ov"><div class="sheet" id="sh"></div></div>
 <script>
@@ -64,6 +64,10 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
  *              BarcodeDetector bawaan browser (Chrome Android) dipakai bersamaan bila ada.
  * KAMERA     : resolusi 1080p, fokus otomatis, tombol zoom 1x/2x/3x & lampu (bila HP mendukung), ketuk layar untuk fokus.
  * PERAWATAN  : tidak ada konfigurasi di file ini. API & URL Login dibawa lewat tiket (#a=, #l=).
+ * PERFORMA   : (01/12) scan Surat Jalan / MKL langsung masuk keranjang "Memeriksa…" tanpa menunggu server (beberapa diperiksa
+ *              bersamaan); aksi 'ping' membangunkan server saat halaman dibuka dari token tersimpan.
+ * BOTTLENECK : tiap aksi = 1 doPost ke Apps Script (±1–3 dtk termasuk pengalihan Google). Jangan memanggil server per ketikan
+ *              kecuali dengan jeda (lihat cariLebih_).
  * KEAMANAN   : doPost hanya melayani 3 aksi (tukar, cek, selesai); aturan "hanya worker terjadwal" tetap dijaga server.
  * ========================================================================== */
 /*DEC-START*/
@@ -454,10 +458,13 @@ function boot() {
     if (!apiUrl) { gagal('Link tidak lengkap. Buka lagi dari menu Scan di Produksi.'); return; }
     ST = { api: apiUrl, login: p.l || (old && old.login) || '', token: '' };
     $('main').innerHTML = '<div class="card mut">Masuk…</div>';
-    api('tukar', { t: p.t }).then(function (j) { ST.token = j.token; ST.nama = j.nama; ST.email = j.email; ST.roles = j.roles || []; save(ST); mulai(); }).catch(function (e) { gagal(e.message); });
-  } else if (old) { ST = old; mulai(); }
+    api('tukar', { t: p.t }).then(function (j) { ST.token = j.token; ST.nama = j.nama; ST.email = j.email; ST.roles = j.roles || []; save(ST); mulai(); }).catch(function (e) { gagal(e.message); }); // tukar sudah membangunkan server
+  } else if (old) { ST = old; mulai(); panas_(); }
   else gagal('Belum masuk. Buka aplikasi Produksi, pilih menu Scan, lalu ketuk "Scan dengan kamera".');
 }
+/** PERFORMA (01/12): permintaan kosong saat halaman dibuka dari token tersimpan, supaya server Apps Script sudah "bangun"
+ *  (tidak dingin) ketika scan pertama dikirim. Tidak membaca sheet; gagal diabaikan. */
+function panas_() { try { api('ping', {}).catch(function () {}); } catch (e) { /* abaikan */ } }
 function gagal(msg) {
   var lk = (ST && ST.login) || (load() || {}).login || '';
   $('main').innerHTML = '<div class="card bad"><b class="t">Belum bisa dipakai</b><div style="margin:8px 0 14px">' + esc(msg) + '</div>' + (lk ? '<a class="btn pri" href="' + esc(lk) + '">Masuk lagi</a>' : '') + '</div>';
@@ -615,7 +622,7 @@ function manual() {
 }
 /** Pesan singkat MENGAMBANG yang tidak menyentuh isi lembar (01/12). toast() mengganti seluruh isi lembar, jadi jangan dipakai
  *  di dalam form yang sedang diisi (update selesai, Loading): form bisa hilang. */
-function pesan_(m) { var e = $('psn'); if (!e) { e = document.createElement('div'); e.id = 'psn'; document.body.appendChild(e); } e.textContent = m; e.className = 'on'; clearTimeout(pesan_.t); pesan_.t = setTimeout(function () { e.className = ''; }, 2200); }
+function pesan_(m, ms) { var e = $('psn'); if (!e) { e = document.createElement('div'); e.id = 'psn'; document.body.appendChild(e); } e.textContent = m; e.className = 'on'; clearTimeout(pesan_.t); pesan_.t = setTimeout(function () { e.className = ''; }, ms || 2200); }
 function toast(m) { var s = $('sh'); s.innerHTML = '<div class="bad"><b class="t">' + esc(m) + '</b></div>'; $('ov').className = 'on'; setTimeout(function () { if (!busy) $('ov').className = ''; }, 1400); }
 function tutup() { $('ov').className = ''; busy = false; }
 function hasil(kc) {
@@ -646,27 +653,33 @@ function tampil(ok, msg, relogin) {
  * Pratinjau barang memakai bentuk_ yang sama dengan server. Tiap kiriman membawa ref unik (aman bila tombol ditekan 2x).
  */
 function newRef_() { return 'WA-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+/* PERFORMA (01/12): scan TIDAK lagi menunggu server. Kode langsung masuk keranjang berstatus "memeriksa…", kamera tetap jalan,
+ * jadi beberapa Surat Jalan / MKL bisa discan berturut-turut dan diperiksa server BERSAMAAN. Proses keranjang menunggu semua selesai.
+ * Gagal / tidak ada aksi -> baris dibuang dari keranjang + pesan mengambang (layar tidak tertutup). */
 function jhtAdd(ids) {
-  if (CART.some(function (c) { return c.d.ids === ids; })) { toast(ids + ' sudah di keranjang'); return; }
-  busy = true; if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
-  var mk = /^MKL\//.test(ids);
+  if (CART.some(function (c) { return c.d.ids === ids; })) { pesan_(ids + ' sudah di keranjang'); return; }
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  var mk = /^MKL\//.test(ids), c = { d: { ids: ids, items: [], nama: '', aksi: '', po: mk }, cek: true, ref: newRef_(), final: true, sendiri: false, cnt: {}, cacat: {}, lebih: [], salah: [], buka: {}, lmode: {}, lq: {}, lhasil: {}, lpilih: {} };
+  CART.push(c); drawCart();
+  var buang = function () { var i = CART.indexOf(c); if (i >= 0) CART.splice(i, 1); drawCart(); };
   api(mk ? 'mcek' : 'jcek', mk ? { token: ST.token, mkl: ids } : { token: ST.token, ids: ids }).then(function (r) {
-    busy = false;
-    if (!r.aksi) { toast(ids + ': ' + r.pesan); return; }
-    var c = { d: r, ref: newRef_(), final: true, sendiri: false, cnt: {}, cacat: {}, lebih: [], salah: [], buka: {}, lmode: {}, lq: {}, lhasil: {}, lpilih: {} };
+    if (CART.indexOf(c) < 0) return; // sudah dihapus dari keranjang selagi diperiksa
+    if (!r.aksi) { buang(); pesan_(ids + ': ' + r.pesan, 4000); return; }
     r.items.forEach(function (it) { c.cnt[it.kc] = {}; it.parts.forEach(function (p) { c.cnt[it.kc][p.key] = p.max; }); });
-    CART.push(c); drawCart(); kilat_(ids + ' masuk keranjang');
-  }).catch(function (e) { busy = false; tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
+    c.d = r; c.cek = false; drawCart(); kilat_(ids + ' masuk keranjang');
+  }).catch(function (e) { buang(); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_(ids + ': ' + e.message, 4500); });
 }
 function kilat_(m) { var h = $('hint'); if (!h) return; var o = h.innerHTML; h.innerHTML = '<b style="color:var(--ok)">✓ ' + esc(m) + '</b>'; setTimeout(function () { if ($('hint')) $('hint').innerHTML = o; }, 1500); }
 function drawCart() {
   if (!$('cart')) return;
   var n = CART.length;
+  var nCek = CART.filter(function (c) { return c.cek; }).length;
   $('cart').innerHTML = n ? '<div class="lbl">Keranjang (' + n + ')</div>' + CART.map(function (c, i) {
+    if (c.cek) return '<div class="it"><div style="flex:1;min-width:0"><div><b>' + esc(c.d.ids) + '</b> <span class="tag">Memeriksa…</span></div><div class="mut">Boleh lanjut scan yang lain.</div></div><button class="x" aria-label="Hapus" onclick="CART.splice(' + i + ',1);drawCart()">×</button></div>';
     var d = c.d, pcs = d.items.reduce(function (a, it) { return a + it.qty; }, 0);
     return '<div class="it"><div style="flex:1;min-width:0"><div><b>' + esc(d.ids) + '</b> <span class="tag' + (d.aksi === 'SELESAI' ? ' s' : '') + '">' + (d.aksi === 'TERIMA' ? 'Terima barang' : d.po ? 'Selesai jahit PO' : 'Selesai jahit · kiriman ' + d.ke) + '</span></div><div class="mut">' + esc(d.nama) + (d.po ? ' · ' + esc(d.identitas) : '') + ' · ' + d.items.length + (d.po ? ' baris' : ' KC') + ' · ' + pcs + ' pcs</div></div><button class="x" aria-label="Hapus" onclick="CART.splice(' + i + ',1);drawCart()">×</button></div>';
   }).join('') : '<div class="mut" style="padding:6px 2px">Keranjang kosong. Scan QR di Surat Jalan / PO Penjahit.</div>';
-  $('cbar').innerHTML = n ? '<button class="btn pri" style="width:100%" onclick="proses_()">Proses keranjang (' + n + ')</button>' : '';
+  $('cbar').innerHTML = n ? '<button class="btn pri" style="width:100%" ' + (nCek ? 'disabled' : 'onclick="proses_()"') + '>' + (nCek ? 'Memeriksa ' + nCek + ' kode…' : 'Proses keranjang (' + n + ')') + '</button>' : '';
 }
 function prevHtml_(it, cnt, final, cacat) {
   var rows = bentuk_(it.nama, cnt), kur = final ? it.parts.map(function (p) { return { nama: p.nama, q: p.max - (cnt[p.key] || 0) }; }).filter(function (x) { return x.q > 0; }) : [];

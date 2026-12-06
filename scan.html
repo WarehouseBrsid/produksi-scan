@@ -45,7 +45,7 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
 .lres{max-height:240px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:4px}.lpick{appearance:none;text-align:left;border:1px solid var(--border-input);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.lpick span{display:block;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',ui-monospace,monospace}.lpick:hover{border-color:var(--accent-primary)}
 .rowp{margin-top:6px;padding:8px;border:1px dashed var(--border-input);border-radius:10px}.tag.c{background:rgba(239,68,68,.14);color:#FCA5A5}
 </style></head><body>
-<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v15</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span></header>
+<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v16</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span><button class="btn" id="klr" style="display:none;padding:6px 10px;font-size:12px;flex:none" onclick="keluar_()">Keluar</button></header>
 <main id="main"></main>
 <div id="ov"><div class="sheet" id="sh"></div></div>
 <script>
@@ -449,25 +449,61 @@ function api(a, body) {
     .then(function (r) { return r.json(); }, function () { throw new Error('Koneksi bermasalah. Cek internet lalu coba lagi.'); })
     .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Gagal memproses.'); return j; });
 }
+/* LOGIN SEKALI (06/12/2026, claude/pola-login-cepat.md A): token sesi 365 hari di localStorage (KEY), diperpanjang tiap halaman
+ * dibuka (aksi 'ping'). Tidak perlu tiket / konfirmasi akun Google lagi: buka halaman ini (atau link dari menu Scan) -> langsung
+ * kamera. Belum masuk / sesi putus (password diganti, akun nonaktif, Keluar) -> layar Masuk email + password (aksi 'login').
+ * Alamat server (API) diingat terpisah (AKEY) supaya layar Masuk tetap bisa dipakai setelah Keluar. */
+var AKEY = 'prodScanApi', API_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/;
+function apiIngat_(a) { try { if (a) localStorage.setItem(AKEY, a); return a || localStorage.getItem(AKEY) || ''; } catch (e) { return a || ''; } }
 function boot() {
   var h = location.hash.replace(/^#/, ''), p = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-  var old = load();
-  if (p.t) { // tiket baru dari Produksi
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    var apiUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(p.a || '') ? p.a : (old && old.api) || '';
-    if (!apiUrl) { gagal('Link tidak lengkap. Buka lagi dari menu Scan di Produksi.'); return; }
-    ST = { api: apiUrl, login: p.l || (old && old.login) || '', token: '' };
-    $('main').innerHTML = '<div class="card mut">Masuk…</div>';
-    api('tukar', { t: p.t }).then(function (j) { ST.token = j.token; ST.nama = j.nama; ST.email = j.email; ST.roles = j.roles || []; save(ST); mulai(); }).catch(function (e) { gagal(e.message); }); // tukar sudah membangunkan server
-  } else if (old) { ST = old; mulai(); panas_(); }
-  else gagal('Belum masuk. Buka aplikasi Produksi, pilih menu Scan, lalu ketuk "Scan dengan kamera".');
+  var q = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var old = load(), apiUrl = API_RE.test(p.a || '') ? p.a : API_RE.test(q.a || '') ? q.a : (old && old.api) || '';
+  apiUrl = apiIngat_(apiUrl);
+  if (p.t || p.a) try { history.replaceState(null, '', location.pathname + (apiUrl ? '?a=' + encodeURIComponent(apiUrl) : '')); } catch (e) {} // link aman disimpan / dibagikan: tanpa tiket
+  if (old && old.api === apiUrl) { ST = old; mulai(); panas_(); return; } // sudah masuk: langsung kamera, sesi diperpanjang diam-diam
+  if (!apiUrl) { gagal('Alamat server belum diketahui. Buka sekali lewat menu Scan di aplikasi Produksi, sesudah itu halaman ini bisa dibuka langsung.'); return; }
+  if (p.t) { // tiket dari menu Scan di app (berlaku 2 menit, sekali pakai)
+    ST = { api: apiUrl, token: '' }; $('main').innerHTML = '<div class="card mut">Masuk…</div>';
+    api('tukar', { t: p.t }).then(function (j) { ST.token = j.token; ST.nama = j.nama; ST.email = j.email; ST.roles = j.roles || []; save(ST); mulai(); }).catch(function (e) { layarMasuk_(e.message); });
+    return;
+  }
+  layarMasuk_('');
 }
-/** PERFORMA (01/12): permintaan kosong saat halaman dibuka dari token tersimpan, supaya server Apps Script sudah "bangun"
- *  (tidak dingin) ketika scan pertama dikirim. Tidak membaca sheet; gagal diabaikan. */
-function panas_() { try { api('ping', {}).catch(function () {}); } catch (e) { /* abaikan */ } }
+/** PERFORMA (01/12) + LOGIN SEKALI (06/12): saat halaman dibuka dari token tersimpan, membangunkan server Apps Script dan
+ *  memperpanjang sesi 365 hari. Sesi putus -> layar Masuk. Gangguan jaringan diabaikan (token lama tetap dipakai). */
+function panas_() {
+  try { api('ping', { token: ST.token }).then(function (j) { if (j.putus) { sesiPutus_(j.putus); return; } if (j.token && ST) { ST.token = j.token; ST.nama = j.nama || ST.nama; ST.roles = j.roles || ST.roles; save(ST); } }).catch(function () {}); } catch (e) { /* abaikan */ }
+}
+function stopKamera_() { try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* abaikan */ } stream = null; clearTimeout(timer); }
+function layarMasuk_(pesan) {
+  var api0 = apiIngat_(''); ST = { api: api0, token: '' }; stopKamera_(); $('klr').style.display = 'none'; $('who').textContent = '';
+  document.querySelector('header b').textContent = 'Masuk';
+  var em = ''; try { em = localStorage.getItem('prodScanEmail') || ''; } catch (e) { /* abaikan */ }
+  $('main').innerHTML = '<div class="card"><div class="mut" style="font-size:12px">Masuk sekali di HP ini, sesudah itu langsung ke kamera.</div>' +
+    '<div id="lgerr" style="color:#FCA5A5;margin:8px 0;min-height:18px">' + esc(pesan || '') + '</div>' +
+    '<input class="inp" id="lgem" type="email" placeholder="Email" autocomplete="username" autocapitalize="off" spellcheck="false" value="' + esc(em) + '" style="margin-bottom:8px">' +
+    '<input class="inp" id="lgpw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')kirimMasuk_()">' +
+    '<div class="row"><button class="btn pri" style="flex:1" id="lgok" onclick="kirimMasuk_()">Masuk</button></div></div>';
+  setTimeout(function () { var f = em ? $('lgpw') : $('lgem'); if (f) f.focus(); }, 30);
+}
+function kirimMasuk_() {
+  var em = $('lgem').value.trim(), pw = $('lgpw').value, b = $('lgok');
+  if (!em || !pw) { $('lgerr').textContent = 'Isi email dan password.'; return; }
+  if (b.disabled) return; b.disabled = true; b.textContent = 'Memeriksa…'; $('lgerr').textContent = '';
+  api('login', { email: em, password: pw }).then(function (j) {
+    try { localStorage.setItem('prodScanEmail', j.email); } catch (e) { /* abaikan */ }
+    ST = { api: ST.api, token: j.token, nama: j.nama, email: j.email, roles: j.roles || [] }; save(ST); mulai();
+  }).catch(function (e) { b.disabled = false; b.textContent = 'Masuk'; $('lgerr').textContent = e.message; });
+}
+function sesiPutus_(pesan) { try { localStorage.removeItem(KEY); } catch (e) { /* abaikan */ } CART = []; layarMasuk_(pesan); }
+function keluar_() {
+  var b = $('klr');
+  if (b.getAttribute('data-y') !== '1') { b.setAttribute('data-y', '1'); b.textContent = 'Tekan lagi'; setTimeout(function () { b.setAttribute('data-y', ''); b.textContent = 'Keluar'; }, 3000); return; }
+  b.setAttribute('data-y', ''); b.textContent = 'Keluar'; try { tutup(); } catch (e) { /* abaikan */ } sesiPutus_('Kamu sudah keluar.');
+}
 function gagal(msg) {
-  var lk = (ST && ST.login) || (load() || {}).login || '';
-  $('main').innerHTML = '<div class="card bad"><b class="t">Belum bisa dipakai</b><div style="margin:8px 0 14px">' + esc(msg) + '</div>' + (lk ? '<a class="btn pri" href="' + esc(lk) + '">Masuk lagi</a>' : '') + '</div>';
+  $('main').innerHTML = '<div class="card bad"><b class="t">Belum bisa dipakai</b><div style="margin:8px 0 14px">' + esc(msg) + '</div></div>';
 }
 /* MODE: 'cut' = Selesai Cutting (scan label KC satu-satu), 'jht' = Penjahit (scan Surat Jalan ke keranjang, proses sekali).
  * Mode yang tampil mengikuti peran akun (dari tukar tiket); server tetap memeriksa hak setiap aksi. */
@@ -487,7 +523,7 @@ function mulai() {
   var ms = modes_(), sv = ''; try { sv = localStorage.getItem(MKEY) || ''; } catch (e) {}
   if (ms.indexOf(MODE) < 0 || (sv && ms.indexOf(sv) >= 0 && MODE !== sv)) MODE = ms.indexOf(sv) >= 0 ? sv : ms[0];
   var jht = MODE === 'jht', drv = MODE === 'drv', ldg = MODE === 'ldg', gpo = MODE === 'gpo', ids = jht || drv || ldg || gpo, LBL = { cut: 'Cutting', jht: 'Penjahit', drv: 'Driver', ldg: 'Loading', gpo: 'Terima PO' };
-  $('who').textContent = (ST.nama || '') + (ST.email ? ' · ' + ST.email : '');
+  $('who').textContent = (ST.nama || '') + (ST.email ? ' · ' + ST.email : ''); $('klr').style.display = '';
   document.querySelector('header b').textContent = gpo ? 'Terima PO di Gudang' : ldg ? 'Scan Loading' : drv ? 'Scan Driver' : jht ? 'Scan Surat Jalan' : 'Scan KC';
   $('main').innerHTML = (ms.length > 1 ? '<div class="tabs">' + ms.map(function (m) { return '<button class="chip' + (MODE === m ? ' on' : '') + '" onclick="setMode(\'' + m + '\')">' + LBL[m] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="cam" id="cam"><video id="v" playsinline muted autoplay></video><div class="aim"></div><div id="fk"></div></div><div class="ctl" id="ctl"></div>' +
@@ -524,7 +560,8 @@ function kamera(devId) {
   var id = devId || camSaved_(), vc = { width: { ideal: 1920 }, height: { ideal: 1080 } };
   if (id) vc.deviceId = { exact: id }; else vc.facingMode = { ideal: 'environment' };
   navigator.mediaDevices.getUserMedia({ video: vc, audio: false }).then(function (s) {
-    stream = s; var v = $('v'); v.srcObject = s; playV_(v);
+    var v = $('v'); if (!v) { s.getTracks().forEach(function (t) { t.stop(); }); return; } // layar sudah berganti (mis. Keluar) sebelum kamera siap
+    stream = s; v.srcObject = s; playV_(v);
     track = s.getVideoTracks()[0]; try { cap = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { cap = {}; }
     atur_({ focusMode: 'continuous' }, cap.focusMode && cap.focusMode.indexOf('continuous') >= 0);
     $('cam').onclick = fokus_;
@@ -642,7 +679,7 @@ function hasil(kc) {
 }
 function tampil(ok, msg, relogin) {
   $('sh').innerHTML = (ok ? '<div class="ok">✓</div>' : '<div class="bad"><b class="t">Tidak bisa diproses</b></div>') + '<div style="margin:8px 0 14px;font-size:' + (ok ? 18 : 16) + 'px">' + esc(msg) + '</div>' +
-    (relogin && ST.login ? '<a class="btn pri" href="' + esc(ST.login) + '">Masuk lagi</a>' : '<button class="btn pri" style="width:100%" onclick="tutup()">Scan berikutnya</button>');
+    (relogin ? '<button class="btn pri" style="width:100%" onclick="tutup();sesiPutus_(\'Silakan masuk lagi.\')">Masuk lagi</button>' : '<button class="btn pri" style="width:100%" onclick="tutup()">Scan berikutnya</button>');
   $('ov').className = 'on'; if (ok) setTimeout(function () { if ($('ov').className === 'on' && !$('go')) tutup(); }, 2500);
 }
 

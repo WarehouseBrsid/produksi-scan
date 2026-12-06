@@ -45,7 +45,7 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
 .lres{max-height:240px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:4px}.lpick{appearance:none;text-align:left;border:1px solid var(--border-input);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.lpick span{display:block;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',ui-monospace,monospace}.lpick:hover{border-color:var(--accent-primary)}
 .rowp{margin-top:6px;padding:8px;border:1px dashed var(--border-input);border-radius:10px}.tag.c{background:rgba(239,68,68,.14);color:#FCA5A5}
 </style></head><body>
-<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v17</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span><button class="btn" id="klr" style="display:none;padding:6px 10px;font-size:12px;flex:none" onclick="keluar_()">Keluar</button></header>
+<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v19</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span><button class="btn" id="klr" style="display:none;padding:6px 10px;font-size:12px;flex:none" onclick="keluar_()">Keluar</button></header>
 <main id="main"></main>
 <div id="ov"><div class="sheet" id="sh"></div></div>
 <script>
@@ -500,7 +500,9 @@ function sesiPutus_(pesan) { try { localStorage.removeItem(KEY); } catch (e) { /
 function keluar_() {
   var b = $('klr');
   if (b.getAttribute('data-y') !== '1') { b.setAttribute('data-y', '1'); b.textContent = 'Tekan lagi'; setTimeout(function () { b.setAttribute('data-y', ''); b.textContent = 'Keluar'; }, 3000); return; }
-  b.setAttribute('data-y', ''); b.textContent = 'Keluar'; try { tutup(); } catch (e) { /* abaikan */ } sesiPutus_('Kamu sudah keluar.');
+  b.setAttribute('data-y', ''); b.textContent = 'Keluar'; try { tutup(); } catch (e) { /* abaikan */ }
+  try { if (ST && ST.token) api('keluar', { token: ST.token }).catch(function () {}); } catch (e) { /* tetap keluar di HP ini */ } /* 06/12 sore: cabut perangkat ini di server */
+  sesiPutus_('Kamu sudah keluar.');
 }
 function gagal(msg) {
   $('main').innerHTML = '<div class="card bad"><b class="t">Belum bisa dipakai</b><div style="margin:8px 0 14px">' + esc(msg) + '</div></div>';
@@ -535,7 +537,8 @@ function mulai() {
   if (jht) drawCart(); else if (drv) { drawDCart(); loadJobs_(); } else if (ldg) rcL_(); else if (gpo) rcG_(); else rc();
   if (!stream) kamera(); else { var v = $('v'); v.srcObject = stream; playV_(v); kontrol_(); info_(); $('cam').onclick = fokus_; }
 }
-function rc() { $('rc').innerHTML = recent.length ? '<div class="lbl">Selesai sesi ini</div>' + recent.map(function (r) { return '<div class="card" style="padding:12px"><b>' + esc(r.kc) + '</b> <span class="mut">· ' + esc(r.jam) + '</span><div class="mut">' + esc(r.nama) + ' · ' + r.qty + ' pcs</div></div>'; }).join('') : ''; }
+function rc() { if (!$('rc')) return; $('rc').innerHTML = recent.length ? '<div class="lbl">Selesai sesi ini</div>' + recent.map(function (r) { var st = r.st === 'kirim' ? '<span class="tag">⏳ menyimpan…</span>' : r.st === 'gagal' ? '<span class="tag s" style="color:var(--bad)">✗ gagal</span>' : '<span class="tag" style="color:var(--ok)">✓ tersimpan' + (r.ulang ? ' (sudah)' : '') + '</span>';
+  return '<div class="card" style="padding:12px"><b>' + esc(r.kc) + '</b> <span class="mut">· ' + esc(r.jam) + '</span> ' + st + '<div class="mut">' + esc(r.nama) + ' · ' + r.qty + ' pcs</div>' + (r.st === 'gagal' ? '<div class="mut" style="color:var(--bad)">' + esc(r.err) + ' — scan ulang KC ini.</div>' : '') + '</div>'; }).join('') : ''; }
 /** Ambil kode dari hasil pindai: QR label berisi link ...?kc=KC-..., barcode garis berisi KC langsung. */
 function kode_(txt) { var m = /KC-\d{6}-\d{3,}/i.exec(String(txt || '')); return m ? m[0].toUpperCase() : ''; }
 function kodeIds_(txt) { var m = /IDS\/\d{6}-\d{4,}/i.exec(String(txt || '')); return m ? m[0].toUpperCase() : ''; }
@@ -662,18 +665,27 @@ function manual() {
 function pesan_(m, ms) { var e = $('psn'); if (!e) { e = document.createElement('div'); e.id = 'psn'; document.body.appendChild(e); } e.textContent = m; e.className = 'on'; clearTimeout(pesan_.t); pesan_.t = setTimeout(function () { e.className = ''; }, ms || 2200); }
 function toast(m) { var s = $('sh'); s.innerHTML = '<div class="bad"><b class="t">' + esc(m) + '</b></div>'; $('ov').className = 'on'; setTimeout(function () { if (!busy) $('ov').className = ''; }, 1400); }
 function tutup() { $('ov').className = ''; busy = false; }
+/* PERFORMA HP (06/12, keluhan user): lembar konfirmasi muncul SEKETIKA saat scan (data menyusul), dan "Selesai Cutting" langsung
+ * menutup lembar: kiriman ke server jalan di belakang, status tampil di "Selesai sesi ini" (⏳ menyimpan → ✓ / ✗ + alasan).
+ * Jadi pemotong bisa scan KC berikutnya tanpa menunggu server. Aturan tetap di server (apiSelesaiKC memeriksa ulang). */
 function hasil(kc) {
   if (busy) return; busy = true; if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  $('sh').innerHTML = '<div class="mut" style="text-align:left;letter-spacing:.08em;font-weight:600">KONFIRMASI</div><div class="kp" style="text-align:left;margin-top:4px">' + esc(kc) + '</div><div class="mut" style="text-align:left;margin-top:8px">Memeriksa…</div>' +
+    '<div class="row"><button class="btn" style="flex:1" onclick="last.t=Date.now();tutup()">Batal</button><button class="btn pri" style="flex:2" disabled>Selesai Cutting</button></div>';
+  $('ov').className = 'on';
   api('cek', { token: ST.token, kc: kc }).then(function (r) {
     last = { kc: kc, t: Date.now() };
+    if (!busy) return; /* sudah ditutup (Batal) */
     if (r.sudah) { tampil(true, kc + ' sudah tercatat selesai.'); return; }
     $('sh').innerHTML = '<div class="mut" style="text-align:left;letter-spacing:.08em;font-weight:600">KONFIRMASI</div><div class="kp" style="text-align:left;margin-top:4px">' + esc(r.kc) + '</div><div style="text-align:left;margin-top:4px">' + esc(r.nama) + '</div><div class="q" style="text-align:left">' + r.qty + ' pcs</div>' +
       '<div class="mut" style="text-align:left">' + esc(r.lapak) + ' · ' + esc(r.shift) + ' · rekan: ' + esc(r.rekan) + '</div><div class="mut" style="text-align:left;margin-top:10px">Tekan Selesai hanya jika semua ' + r.qty + ' pcs sudah selesai dipotong.</div>' +
       '<div class="row"><button class="btn" style="flex:1" onclick="last.t=Date.now();tutup()">Batal</button><button class="btn pri" style="flex:2" id="go">Selesai Cutting</button></div>';
     $('ov').className = 'on';
     $('go').onclick = function () {
-      $('go').disabled = true;
-      api('selesai', { token: ST.token, kc: kc }).then(function (x) { if (!x.ulang) recent.unshift({ kc: x.kc, nama: x.nama, qty: x.qty, jam: new Date().toTimeString().slice(0, 5) }); recent = recent.slice(0, 5); rc(); tampil(true, x.kc + ' selesai. Terima kasih!'); }).catch(function (e) { tampil(false, e.message); });
+      var it = { kc: r.kc, nama: r.nama, qty: r.qty, jam: new Date().toTimeString().slice(0, 5), st: 'kirim' };
+      recent.unshift(it); recent = recent.slice(0, 8); rc(); tutup(); kilat_(r.kc + ' dicatat selesai');
+      api('selesai', { token: ST.token, kc: kc }).then(function (x) { it.st = 'ok'; it.ulang = !!x.ulang; rc(); })
+        .catch(function (e) { it.st = 'gagal'; it.err = e.message; rc(); pesan_(kc + ': ' + e.message, 6000); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); });
     };
   }).catch(function (e) { last = { kc: kc, t: Date.now() }; tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
 }
@@ -706,7 +718,8 @@ function jhtAdd(ids) {
     c.d = r; c.cek = false; drawCart(); kilat_(ids + ' masuk keranjang');
   }).catch(function (e) { buang(); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_(ids + ': ' + e.message, 4500); });
 }
-function kilat_(m) { var h = $('hint'); if (!h) return; var o = h.innerHTML; h.innerHTML = '<b style="color:var(--ok)">✓ ' + esc(m) + '</b>'; setTimeout(function () { if ($('hint')) $('hint').innerHTML = o; }, 1500); }
+function kilat_(m) { var h = $('hint'); if (!h) return; if (kilat_.h !== h) { kilat_.h = h; kilat_.o = h.innerHTML; } /* simpan teks asli SEKALI: scan beruntun tidak membuat petunjuk macet */
+  h.innerHTML = '<b style="color:var(--ok)">✓ ' + esc(m) + '</b>'; clearTimeout(kilat_.t); kilat_.t = setTimeout(function () { if ($('hint') === h) h.innerHTML = kilat_.o; }, 1500); }
 function drawCart() {
   if (!$('cart')) return;
   var n = CART.length;
@@ -894,7 +907,8 @@ function hasilSheet_(judul, rows) {
 }
 function kirimTerima_() {
   var T = CART.filter(function (c) { return c.d.aksi === 'TERIMA'; }), ids = T.filter(function (c) { return !c.d.po; }).map(function (c) { return c.d.ids; }), mk = T.filter(function (c) { return c.d.po; }).map(function (c) { return c.d.ids; }); $('goT').disabled = true;
-  (ids.length ? api('jterima', { token: ST.token, ids: ids }) : Promise.resolve({ hasil: [] })).then(function (r1) { return (mk.length ? api('mterima', { token: ST.token, mkl: mk }) : Promise.resolve({ hasil: [] })).then(function (r2) { hasilSheet_('Terima barang', r1.hasil.concat(r2.hasil)); }); })
+  /* 06/12: Stock & PO dikirim BERSAMAAN (dulu berurutan = 2x menunggu) */
+  Promise.all([ids.length ? api('jterima', { token: ST.token, ids: ids }) : Promise.resolve({ hasil: [] }), mk.length ? api('mterima', { token: ST.token, mkl: mk }) : Promise.resolve({ hasil: [] })]).then(function (rr) { hasilSheet_('Terima barang', rr[0].hasil.concat(rr[1].hasil)); })
     .catch(function (e) { tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
 }
 function kirimSelesai_() {
@@ -904,37 +918,60 @@ function kirimSelesai_() {
   var L = S.filter(function (c) { return !c.d.po; }).map(function (c) { return { ids: c.d.ids, ref: c.ref, final: c.d.bolehSebagian ? c.final : true, kirimSendiri: !!c.sendiri, hasil: c.cnt, cacat: c.cacat, tidak: tdkKirim_(c).o, lebih: lb(c) }; });
   var M = S.filter(function (c) { return c.d.po; }).map(function (c) { return { mkl: c.d.ids, ref: c.ref, kirimSendiri: !!c.sendiri, hasil: c.cnt, cacat: c.cacat, tidak: tdkKirim_(c).o, lebih: lb(c), salah: (c.salah || []).map(function (l) { return { kc: l.kc, nama: l.nama, qty: l.qty }; }) }; });
   $('goS').disabled = true;
-  var a = L.length ? api('jselesai', { token: ST.token, list: L }) : Promise.resolve({ hasil: [] });
-  a.then(function (r1) { return (M.length ? api('mselesai', { token: ST.token, list: M }) : Promise.resolve({ hasil: [] })).then(function (r2) { hasilSheet_('Hasil jahit terkirim', r1.hasil.concat(r2.hasil)); }); })
+  Promise.all([L.length ? api('jselesai', { token: ST.token, list: L }) : Promise.resolve({ hasil: [] }), M.length ? api('mselesai', { token: ST.token, list: M }) : Promise.resolve({ hasil: [] })]) /* 06/12: bersamaan */
+    .then(function (rr) { hasilSheet_('Hasil jahit terkirim', rr[0].hasil.concat(rr[1].hasil)); })
     .catch(function (e) { tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
 }
 
 /* ---------- Mode Driver: daftar job + keranjang ambil/jemput ----------
  * Siap diantar = Surat Jalan sudah dicetak; Siap dijemput = kiriman hasil jahit menunggu. Scan -> dcek -> keranjang -> dproses.
  * Peran DRIVER juga dipakai orang divisi lain yang menggantikan driver (nama tercatat dari akunnya). */
-var DCART = [];
+var DCART = [], JOBS = null;
+/* PERFORMA HP (06/12, keluhan user: memasukkan ke keranjang & Konfirmasi lama):
+ * - scan TIDAK menunggu server: kode yang ada di Daftar job langsung masuk keranjang (data dari daftar job), kode lain masuk dengan
+ *   "Memeriksa…"; pemeriksaan server (dcek) jalan di belakang, bersamaan untuk beberapa kode. Gagal -> dibuang + alasan mengambang.
+ * - Konfirmasi: server menulis semua kode sekaligus dan mengirim balik daftar job terbaru (tanpa panggilan kedua). */
 function loadJobs_() {
   if (!$('jobs')) return;
-  api('djob', { token: ST.token }).then(function (j) {
+  if (JOBS) gbrJobs_(JOBS);
+  api('djob', { token: ST.token }).then(function (j) { JOBS = j; gbrJobs_(j); }).catch(function (e) { if ($('jobs') && !JOBS) $('jobs').innerHTML = '<div class="mut">' + esc(e.message) + '</div>'; });
+}
+function jobLokal_(ids) {
+  if (!JOBS) return null;
+  var a = (JOBS.antar || []).filter(function (x) { return x.ids === ids; })[0], j = (JOBS.jemput || []).filter(function (x) { return x.ids === ids; })[0], x = a || j;
+  if (!x) return null;
+  return { ids: x.ids, po: !!x.po, identitas: x.identitas || '', kode: x.kode, nama: x.nama, kelompok: x.kelompok, aksi: a ? 'AMBIL' : 'JEMPUT', jml: x.jml || 0, pcs: x.pcs, kirim: j && x.ke ? [{ ke: x.ke, lembar: x.lembar, total: x.pcs }] : [] };
+}
+function gbrJobs_(j) {
+  {
     if (!$('jobs')) return;
     var sec = function (judul, L, ket, batal) { return '<div class="lbl">' + judul + ' (' + L.length + ')</div>' + (L.length ? L.map(function (x) { return '<div class="it" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card)"><div style="flex:1;min-width:0"><b>' + esc(x.ids) + '</b>' + (x.ke ? ' <span class="tag s">kiriman ' + x.ke + '</span>' : '') + '<div class="mut">' + esc(x.nama) + ' · ' + esc(x.kode) + ' · ' + x.pcs + ' pcs' + (x.jml && !x.ke ? ' · ' + x.jml + ' KC' : '') + (x.po ? ' · <b>' + esc(x.identitas) + '</b>' : '') + '</div></div>' + (batal ? '<button class="chip" data-ids="' + esc(x.ids) + '" onclick="dbatal_(this.dataset.ids)">Batalkan</button>' : '') + '</div>'; }).join('') : '<div class="mut" style="padding:2px 2px 8px">' + ket + '</div>'); };
     $('jobs').innerHTML = '<div style="display:flex;align-items:center;margin-top:12px"><b style="flex:1">Daftar job</b><button class="chip" onclick="loadJobs_()">Muat ulang</button></div>' +
       sec('Siap diantar ke penjahit', j.antar, 'Tidak ada.') + sec('Siap dijemput dari penjahit', j.jemput, 'Tidak ada.') + sec('Sedang saya antar', j.bawa, 'Tidak ada.', 1) + sec('Sedang saya jemput', j.dijemput, 'Tidak ada.', 1);
-  }).catch(function (e) { if ($('jobs')) $('jobs').innerHTML = '<div class="mut">' + esc(e.message) + '</div>'; });
+  }
 }
 function drvAdd(ids) {
-  if (DCART.some(function (c) { return c.ids === ids; })) { toast(ids + ' sudah di keranjang'); return; }
-  busy = true; if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
-  api('dcek', { token: ST.token, ids: ids }).then(function (r) { busy = false; DCART.push(r); drawDCart(); kilat_(ids + ' masuk keranjang'); })
-    .catch(function (e) { busy = false; tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
+  if (DCART.some(function (c) { return c.ids === ids; })) { pesan_(ids + ' sudah di keranjang'); return; }
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  var lok = jobLokal_(ids), it = lok || { ids: ids, aksi: '', nama: '', pcs: 0, kirim: [] };
+  it.cek = true; DCART.push(it); drawDCart(); kilat_(ids + ' masuk keranjang');
+  api('dcek', { token: ST.token, ids: ids }).then(function (r) {
+    if (DCART.indexOf(it) < 0) return; /* sudah dihapus dari keranjang */
+    Object.keys(r).forEach(function (k) { if (k !== 'ok') it[k] = r[k]; }); it.cek = false; drawDCart();
+  }).catch(function (e) {
+    var i = DCART.indexOf(it); if (i >= 0) { DCART.splice(i, 1); drawDCart(); }
+    if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_(ids + ': ' + e.message, 6000);
+  });
 }
 function drawDCart() {
   if (!$('cart')) return;
   var n = DCART.length;
   $('cart').innerHTML = n ? '<div class="lbl">Keranjang (' + n + ')</div>' + DCART.map(function (d, i) {
-    return '<div class="it"><div style="flex:1;min-width:0"><div><b>' + esc(d.ids) + '</b> <span class="tag' + (d.aksi === 'JEMPUT' ? ' s' : '') + '">' + (d.aksi === 'AMBIL' ? 'Ambil · antar ke penjahit' : d.po ? 'Jemput · ke gudang' : 'Jemput · kiriman ' + d.kirim.map(function (k) { return k.ke; }).join('+')) + '</span></div><div class="mut">' + esc(d.nama) + ' · ' + d.pcs + ' pcs' + (d.po ? ' · <b>' + esc(d.identitas) + '</b>' : '') + '</div></div><button class="x" aria-label="Hapus" onclick="DCART.splice(' + i + ',1);drawDCart()">×</button></div>';
+    if (!d.aksi) return '<div class="it"><div style="flex:1;min-width:0"><div><b>' + esc(d.ids) + '</b> <span class="tag">Memeriksa…</span></div></div><button class="x" aria-label="Hapus" onclick="DCART.splice(' + i + ',1);drawDCart()">×</button></div>';
+    return '<div class="it"><div style="flex:1;min-width:0"><div><b>' + esc(d.ids) + '</b> <span class="tag' + (d.aksi === 'JEMPUT' ? ' s' : '') + '">' + (d.aksi === 'AMBIL' ? 'Ambil · antar ke penjahit' : d.po ? 'Jemput · ke gudang' : 'Jemput · kiriman ' + (d.kirim || []).map(function (k) { return k.ke; }).join('+')) + '</span></div><div class="mut">' + esc(d.nama) + ' · ' + d.pcs + ' pcs' + (d.po ? ' · <b>' + esc(d.identitas) + '</b>' : '') + '</div></div><button class="x" aria-label="Hapus" onclick="DCART.splice(' + i + ',1);drawDCart()">×</button></div>';
   }).join('') : '<div class="mut" style="padding:6px 2px">Keranjang kosong. Scan QR di Surat Jalan / PO Penjahit yang kamu bawa.</div>';
-  $('cbar').innerHTML = n ? '<button class="btn pri" style="width:100%" onclick="dproses_()">Proses keranjang (' + n + ')</button>' : '';
+  var nc = DCART.filter(function (d) { return !d.aksi; }).length;
+  $('cbar').innerHTML = n ? '<button class="btn pri" style="width:100%" onclick="dproses_()"' + (DKIRIM ? ' disabled>Mengirim ' + DKIRIM + ' dokumen…' : nc ? ' disabled>Memeriksa ' + nc + ' kode…' : '>Proses keranjang (' + n + ')') + '</button>' : '';
 }
 function dproses_() {
   var A = DCART.filter(function (d) { return d.aksi === 'AMBIL'; }), J = DCART.filter(function (d) { return d.aksi === 'JEMPUT'; });
@@ -944,16 +981,23 @@ function dproses_() {
     '<button class="btn pri" style="width:100%;margin-top:8px" id="goD" onclick="kirimDriver_()">Konfirmasi ' + DCART.length + ' dokumen</button><button class="btn" style="width:100%;margin-top:10px" onclick="tutup()">Tutup</button></div>';
   $('ov').className = 'on'; busy = true;
 }
+/* 06/12: Konfirmasi tidak menahan layar — lembar langsung tertutup, kamera bisa scan lagi; keranjang menampilkan "Mengirim…".
+ * Semua sukses -> cukup kilat "✓ n tercatat"; ada yang gagal -> lembar hasil muncul supaya driver tahu mana yang ditolak. */
+var DKIRIM = 0;
 function kirimDriver_() {
-  $('goD').disabled = true;
-  api('dproses', { token: ST.token, ids: DCART.map(function (d) { return d.ids; }) }).then(function (r) {
+  if (DKIRIM) return;
+  var kirim = DCART.map(function (d) { return d.ids; }); DKIRIM = kirim.length; tutup(); drawDCart(); kilat_('Mengirim ' + kirim.length + ' dokumen…');
+  api('dproses', { token: ST.token, ids: kirim }).then(function (r) {
+    DKIRIM = 0;
     var ok = r.hasil.filter(function (x) { return x.ok; }).map(function (x) { return x.ids; });
-    DCART = DCART.filter(function (d) { return ok.indexOf(d.ids) < 0; }); drawDCart(); loadJobs_();
-    $('sh').innerHTML = '<div class="sheetx"><div class="kp">Tercatat</div>' + r.hasil.map(function (x) {
+    DCART = DCART.filter(function (d) { return ok.indexOf(d.ids) < 0; }); drawDCart();
+    if (r.jobs) { JOBS = r.jobs; gbrJobs_(r.jobs); } else loadJobs_(); /* 06/12: daftar job ikut di jawaban */
+    if (ok.length === r.hasil.length) { kilat_(ok.length + ' dokumen tercatat'); return; }
+    busy = true; $('sh').innerHTML = '<div class="sheetx"><div class="kp">Tercatat</div>' + r.hasil.map(function (x) {
       return '<div class="kcbox">' + (x.ok ? '<b style="color:var(--ok)">✓ ' : '<b style="color:var(--bad)">✗ ') + esc(x.ids) + '</b>' + (x.ok ? ' · ' + (x.aksi === 'AMBIL' ? 'sedang diantar' : 'sedang dijemput') + (x.pcs ? ' · ' + x.pcs + ' pcs' : '') + (x.ulang ? ' (sudah tercatat)' : '') : '<div>' + esc(x.error) + '</div>') + '</div>';
     }).join('') + '<button class="btn pri" style="width:100%;margin-top:10px" onclick="tutup()">' + (DCART.length ? 'Kembali ke keranjang' : 'Scan berikutnya') + '</button></div>';
     $('ov').className = 'on';
-  }).catch(function (e) { tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
+  }).catch(function (e) { DKIRIM = 0; drawDCart(); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_('Gagal mengirim: ' + e.message + ' — keranjang masih utuh, tekan Proses lagi.', 7000); });
 }
 
 /** Batalkan ambil/jemput yang salah (alasan wajib). Kiriman yang sudah dijemput dikembalikan ke Tinggal Jemput. */
@@ -961,7 +1005,7 @@ function dbatal_(ids) {
   busy = true;
   $('sh').innerHTML = '<div class="sheetx"><div class="kp">Batalkan ' + esc(ids) + '?</div><div class="mut">Pakai kalau salah scan / salah ambil. Status kembali ke Tinggal Antar / Tinggal Jemput.</div><input class="inp" id="dba" style="margin-top:10px;font-size:16px;text-align:left" maxlength="200" placeholder="Alasan (wajib), mis. salah ambil"><div class="row"><button class="btn" style="flex:1" onclick="tutup()">Kembali</button><button class="btn pri" style="flex:1" id="goB">Batalkan</button></div></div>';
   $('ov').className = 'on';
-  $('goB').onclick = function () { $('goB').disabled = true; api('dbatal', { token: ST.token, ids: ids, alasan: $('dba').value }).then(function (r) { tampil(true, r.ket); loadJobs_(); }).catch(function (e) { tampil(false, e.message); }); };
+  $('goB').onclick = function () { $('goB').disabled = true; api('dbatal', { token: ST.token, ids: ids, alasan: $('dba').value }).then(function (r) { tampil(true, r.ket); JOBS = null; loadJobs_(); }).catch(function (e) { tampil(false, e.message); }); };
 }
 
 /* ---------- Mode Loading (PIC Loading di gudang) ----------

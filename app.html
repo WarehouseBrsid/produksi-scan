@@ -34,7 +34,7 @@
 var APP_EXEC = '';
 var K_TOK = 'prdAppSesi', K_API = 'prdAppApi', Q = new URLSearchParams(location.search), siap = false;
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { return ''; } return ''; }
-function apiOk(u) { return /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u || ''); }
+function apiOk(u) { return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/|a\/[^/]+\/macros\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(u || ''); } /* juga alamat Google Workspace /a/macros/<domain>/ */
 function tok() { var t = ls(K_TOK); return /^[0-9]+\.[0-9a-f]+\.[A-Za-z0-9_.-]+$/.test(t) ? t : ''; }
 var api = Q.get('a') || '';
 if (apiOk(api)) ls(K_API, api); else api = apiOk(ls(K_API)) ? ls(K_API) : (apiOk(APP_EXEC) ? APP_EXEC : '');
@@ -54,7 +54,8 @@ if (!api) {
   document.getElementById('tunggu').innerHTML = '<div class="card"><b>Alamat app belum diketahui</b><div class="mut" style="margin-top:6px">Buka lewat link "app untuk HP" dari admin (menu Sheets Produksi › 8. Link app untuk HP).</div></div>';
 } else {
   var f = document.createElement('iframe'); f.id = 'app'; f.title = 'Produksi'; f.allow = 'clipboard-write'; f.src = alamat(); document.body.appendChild(f);
-  setTimeout(function () { if (siap) return; document.getElementById('lambat').innerHTML = 'App belum tampil? <br><a class="btn" href="' + alamat().replace('w=1&', '') + '">Buka langsung</a>'; }, 20000);
+  setTimeout(function () { if (siap) return; document.getElementById('lambat').innerHTML = 'App belum tampil? <br><a class="btn" href="' + alamat().replace('w=1&', '') + '">Buka langsung</a>' +
+    '<div class="mut" style="margin-top:12px;max-width:320px">Bila muncul "Sorry, unable to open the file", alamat app di link ini salah atau akses deployment bukan "Siapa saja". Minta admin membuat ulang link dari menu Produksi › 8.</div>'; }, 8000); /* 06/12: 20 -> 8 dtk */
 }
 </script>
 </body></html>

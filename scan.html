@@ -444,7 +444,20 @@ var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.token && Number(s.token.split('.')[0]) > Date.now() + 60000) return s; } catch (e) {} return null; }
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-function api(a, body) {
+/* ULANG OTOMATIS (10/12): penolakan "Sistem sedang sibuk" = server belum menulis apa pun (kunci tidak didapat), jadi aman diulang.
+ * HP mengulang sendiri 2x (jeda 2 lalu 4 dtk) sebelum menampilkan pesan, supaya PIC tidak perlu scan ulang di jam sibuk. */
+var SIBUK_RE = /sedang sibuk/i;
+function api(a, body, ke) {
+  ke = ke || 0;
+  return api1_(a, body).catch(function (e) {
+    if (!SIBUK_RE.test(e.message) || ke >= 2) throw e;
+    var st = document.getElementById('antre'); if (!st) { st = document.createElement('div'); st.id = 'antre'; st.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font:14px system-ui'; document.body.appendChild(st); }
+    st.textContent = 'Server sedang antre, mencoba lagi (' + (ke + 1) + '/2)…'; st.style.display = 'block';
+    return new Promise(function (ok) { setTimeout(ok, 2000 * (ke + 1)); }).then(function () { return api(a, body, ke + 1); })
+      .then(function (r) { st.style.display = 'none'; return r; }, function (e2) { st.style.display = 'none'; throw e2; });
+  });
+}
+function api1_(a, body) {
   return fetch(ST.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a: a }, body)), redirect: 'follow' })
     .then(function (r) { return r.json(); }, function () { throw new Error('Koneksi bermasalah. Cek internet lalu coba lagi.'); })
     .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Gagal memproses.'); return j; });

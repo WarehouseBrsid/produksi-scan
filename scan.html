@@ -447,9 +447,20 @@ function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (
 /* ULANG OTOMATIS (10/12): penolakan "Sistem sedang sibuk" = server belum menulis apa pun (kunci tidak didapat), jadi aman diulang.
  * HP mengulang sendiri 2x (jeda 2 lalu 4 dtk) sebelum menampilkan pesan, supaya PIC tidak perlu scan ulang di jam sibuk. */
 var SIBUK_RE = /sedang sibuk/i;
-function api(a, body, ke) {
-  ke = ke || 0;
+/* KONEKSI PUTUS (11/12): sinyal HP putus di jalan. Aksi BACA (cek/cari) dan aksi TULIS anti-dobel (Ref sama = "sudah tersimpan")
+ * diulang otomatis s/d 4x (1,5 / 3 / 6 / 10 dtk, menunggu sinyal kembali); aksi tulis lain tidak diulang (pesan minta cek dulu). */
+var NET_PUTUS = 'Koneksi bermasalah', SCAN_AMAN = { bcari: 1, cek: 1, dcek: 1, djob: 1, gcek: 1, lcek: 1, ping: 1, dproses: 1, gterima: 1, jterima: 1, mterima: 1, lkonfirm: 1, selesai: 1 };
+function api(a, body, ke, nk) {
+  ke = ke || 0; nk = nk || 0;
   return api1_(a, body).catch(function (e) {
+    var JEDA = [1500, 3000, 6000, 10000], st0 = document.getElementById('antre');
+    if (e.message.indexOf(NET_PUTUS) === 0) {
+      if (!SCAN_AMAN[a] || nk >= JEDA.length) { if (st0) st0.style.display = 'none'; throw new Error(SCAN_AMAN[a] ? 'Koneksi internet terputus. Tekan lagi — aman, tidak akan tersimpan dobel.' : 'Koneksi internet terputus. Data mungkin sudah atau belum tersimpan: scan ulang dokumennya untuk cek statusnya dulu.'); }
+      var sn = st0; if (!sn) { sn = document.createElement('div'); sn.id = 'antre'; sn.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font:14px system-ui'; document.body.appendChild(sn); }
+      sn.textContent = 'Koneksi terputus, mencoba lagi (' + (nk + 1) + '/4)…'; sn.style.display = 'block';
+      return new Promise(function (ok) { setTimeout(ok, JEDA[nk]); }).then(function () { return api(a, body, ke, nk + 1); }).then(function (r) { sn.style.display = 'none'; return r; });
+    }
+    if (st0 && nk) st0.style.display = 'none';
     if (!SIBUK_RE.test(e.message) || ke >= 2) throw e;
     var st = document.getElementById('antre'); if (!st) { st = document.createElement('div'); st.id = 'antre'; st.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font:14px system-ui'; document.body.appendChild(st); }
     st.textContent = 'Server sedang antre, mencoba lagi (' + (ke + 1) + '/2)…'; st.style.display = 'block';

@@ -40,12 +40,27 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
 .inp:focus,.prt input:focus,input:focus,select:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(56,189,248,.22)}
 #ov{background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#ov .sheet{border:1px solid var(--border-card)}
 .ok{background:var(--status-success)}
+/* editor update selesai (11/12) */
+.kch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.kcbox.top{border-color:var(--border-input)}.kcbox.off{opacity:.62;border-style:dashed}
+.pk{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.pk input{width:20px;height:20px;accent-color:var(--pri)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg2 .opt{margin-top:6px;align-items:center}
+.urow{display:flex;align-items:center;gap:10px;margin-top:8px}.urow .un{flex:1;min-width:0;font-weight:600;font-size:14px;word-break:break-word}
+.stp{display:flex;align-items:center;border:1px solid var(--border-input);border-radius:12px;overflow:hidden;flex:none;background:var(--bg-app)}
+.stp button{appearance:none;border:0;background:transparent;color:var(--ink);width:40px;height:40px;font-size:22px;font-weight:700;cursor:pointer}.stp button:active{background:var(--accent-primary-bg)}
+.stp input{width:46px;height:40px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:transparent;color:var(--ink);text-align:center;font:inherit;font-size:17px;font-weight:700;-moz-appearance:textfield;padding:0}
+.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dtb{margin-top:8px}.dtb.on{border-color:var(--accent-primary);color:var(--accent-primary)}.pv .lb{color:var(--status-warning)}
+#dt{position:fixed;inset:0;z-index:12;background:rgba(2,6,23,.55);display:none;align-items:flex-end;justify-content:center;padding:0 10px 10px}#dt.on{display:flex}
+.dtc{background:var(--card);border:1px solid var(--border-card);border-radius:18px;width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:dtUp .16s ease-out}
+.dtc.tetap{animation:none}@keyframes dtUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.drow>div:first-child{flex:1;min-width:0}
+.luar .prt input[type=number]{width:70px}
 .rowa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btn.sm{padding:7px 12px;font-size:13px;width:auto}.rowb.on{background:var(--accent-primary-bg);border-color:var(--accent-primary);color:var(--accent-primary)}.rowb.bad{border-color:rgba(239,68,68,.5);color:#FCA5A5}
 #psn{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:calc(100% - 32px);background:#1E293B;color:#F8FAFC;border:1px solid rgba(239,68,68,.5);border-radius:12px;padding:10px 14px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#psn.on{opacity:1;transform:translate(-50%,0)}
 .lres{max-height:240px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:4px}.lpick{appearance:none;text-align:left;border:1px solid var(--border-input);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}.lpick span{display:block;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',ui-monospace,monospace}.lpick:hover{border-color:var(--accent-primary)}
 .rowp{margin-top:6px;padding:8px;border:1px dashed var(--border-input);border-radius:10px}.tag.c{background:rgba(239,68,68,.14);color:#FCA5A5}
 </style></head><body>
-<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v19</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span><button class="btn" id="klr" style="display:none;padding:6px 10px;font-size:12px;flex:none" onclick="keluar_()">Keluar</button></header>
+<header><div class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M3 15h18v4M11 15v-4.5h6.5A3.5 3.5 0 0 1 21 14v1"/><rect x="5.2" y="11" width="4.4" height="3" rx="1.2"/></svg></div><div><small>PRODUKSI · QR v20</small><b>Scan KC</b></div><span class="sp"></span><span id="who"></span><button class="btn" id="klr" style="display:none;padding:6px 10px;font-size:12px;flex:none" onclick="keluar_()">Keluar</button></header>
 <main id="main"></main>
 <div id="ov"><div class="sheet" id="sh"></div></div>
 <script>
@@ -54,9 +69,11 @@ header{background:rgba(11,15,25,.9);border-bottom-color:rgba(255,255,255,.08)}.t
  * KENAPA     : iframe Apps Script memblokir kamera ("Permission denied"). Halaman ini berdiri sendiri (HTTPS top-level),
  *              membuka kamera sendiri, lalu memanggil Web App Produksi lewat fetch (doPost) dengan token sesi.
  * TAMPILAN   : token & gaya UI_DESIGN_SYSTEM_GAS.md (gelap, Plus Jakarta Sans, tombol utama #2563EB, input gelap + focus ring).
- * MODE       : Cutting (scan label KC satu-satu), Penjahit (keranjang Surat Jalan / MKL PO: terima / selesai jahit per komponen),
+ * MODE       : Cutting (scan label KC satu-satu), Penjahit (keranjang Surat Jalan / MKL PO: terima / selesai jahit — sejak 11/12 layar
+ *              barang UTUH + stepper per KC/baris, komponen di "Detail" (+ Lebih / − Kurang / Cacat), "+ Barang yang nggak ada di SJ"),
  *              Driver (keranjang Surat Jalan Stock + MKL PO: ambil untuk diantar / jemput hasil jahit, + daftar job, batalkan),
- *              Loading (scan Surat Jalan / label barang di gudang -> periksa qty diterima & reject -> konfirmasi ke antrean Gudang),
+ *              Loading 2 langkah (11/12): scan terima (DI_LOADING, beruntun) -> Proses IDS (editor yang sama, angka Loading final,
+ *              ganti semua/sebagian, rapikan nama di luar SJ ke Data Base) -> kirim ke antrean Gudang,
  *              Terima PO (PIC Gudang PO: scan PO Gudang / label barang PO -> lihat kelengkapan & Sudah/Belum dilengkapi -> terima).
  * ALUR       : Produksi (layar Scan) -> "Scan dengan kamera" -> tiket sekali pakai di #hash -> halaman ini menukar tiket
  *              jadi token sesi (disimpan di browser, 12 jam) -> kamera membaca barcode Code128 KC -> cek -> konfirmasi -> selesai.
@@ -449,7 +466,7 @@ function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (
 var SIBUK_RE = /sedang sibuk/i;
 /* KONEKSI PUTUS (11/12): sinyal HP putus di jalan. Aksi BACA (cek/cari) dan aksi TULIS anti-dobel (Ref sama = "sudah tersimpan")
  * diulang otomatis s/d 4x (1,5 / 3 / 6 / 10 dtk, menunggu sinyal kembali); aksi tulis lain tidak diulang (pesan minta cek dulu). */
-var NET_PUTUS = 'Koneksi bermasalah', SCAN_AMAN = { bcari: 1, cek: 1, dcek: 1, djob: 1, gcek: 1, lcek: 1, ping: 1, dproses: 1, gterima: 1, jterima: 1, mterima: 1, lkonfirm: 1, selesai: 1 };
+var NET_PUTUS = 'Koneksi bermasalah', SCAN_AMAN = { lterima: 1, lantre: 1, lform: 1, lproses: 1, bcari: 1, cek: 1, dcek: 1, djob: 1, gcek: 1, lcek: 1, ping: 1, dproses: 1, gterima: 1, jterima: 1, mterima: 1, lkonfirm: 1, selesai: 1 };
 function api(a, body, ke, nk) {
   ke = ke || 0; nk = nk || 0;
   return api1_(a, body).catch(function (e) {
@@ -553,12 +570,12 @@ function mulai() {
   document.querySelector('header b').textContent = gpo ? 'Terima PO di Gudang' : ldg ? 'Scan Loading' : drv ? 'Scan Driver' : jht ? 'Scan Surat Jalan' : 'Scan KC';
   $('main').innerHTML = (ms.length > 1 ? '<div class="tabs">' + ms.map(function (m) { return '<button class="chip' + (MODE === m ? ' on' : '') + '" onclick="setMode(\'' + m + '\')">' + LBL[m] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="cam" id="cam"><video id="v" playsinline muted autoplay></video><div class="aim"></div><div id="fk"></div></div><div class="ctl" id="ctl"></div>' +
-    '<div class="hint" id="hint">' + (gpo ? 'Barang PO sampai di gudang: scan QR di <b>PO Gudang</b> (atau label barang), cek kelengkapannya, lalu tekan <b>Terima di gudang</b>.' : ldg ? 'Barang jadi sampai di gudang: scan QR <b>Surat Jalan</b> atau <b>label barang</b>, periksa jumlahnya, lalu konfirmasi.' : drv ? 'Scan QR Surat Jalan (Stock) atau PO Penjahit / PO Gudang (MKL) yang kamu bawa: saat <b>mengambil di kantor</b> (antar) atau <b>menjemput di penjahit</b>. Semua masuk keranjang, lalu tekan <b>Proses keranjang</b>.' : jht ? 'Scan QR di Surat Jalan (Stock) atau PO Penjahit / PO Gudang (MKL) satu per satu; semua masuk keranjang. Setelah selesai, tekan <b>Proses keranjang</b>.' : 'Arahkan ke QR di label sampai masuk kotak.') + ' Jarak ±15–20 cm. Kalau buram: coba zoom 2×, ketuk layar untuk fokus, atau ganti kamera.</div>' +
+    '<div class="hint" id="hint">' + (gpo ? 'Barang PO sampai di gudang: scan QR di <b>PO Gudang</b> (atau label barang), cek kelengkapannya, lalu tekan <b>Terima di gudang</b>.' : ldg ? '<b>1. Scan terima</b>: barang sampai, scan QR <b>Surat Jalan</b> / <b>label barang</b> (boleh beruntun). <b>2. Proses IDS</b> di bawah: periksa jumlah & kondisi, lalu kirim ke Gudang.' : drv ? 'Scan QR Surat Jalan (Stock) atau PO Penjahit / PO Gudang (MKL) yang kamu bawa: saat <b>mengambil di kantor</b> (antar) atau <b>menjemput di penjahit</b>. Semua masuk keranjang, lalu tekan <b>Proses keranjang</b>.' : jht ? 'Scan QR di Surat Jalan (Stock) atau PO Penjahit / PO Gudang (MKL) satu per satu; semua masuk keranjang. Setelah selesai, tekan <b>Proses keranjang</b>.' : 'Arahkan ke QR di label sampai masuk kotak.') + ' Jarak ±15–20 cm. Kalau buram: coba zoom 2×, ketuk layar untuk fokus, atau ganti kamera.</div>' +
     '<label class="btn pri" style="display:block;text-align:center;margin-bottom:12px">Foto QR (pakai kamera HP)<input type="file" id="foto" accept="image/*" capture="environment" style="display:none" onchange="foto_(this)"></label>' +
-    '<div class="card"><input class="inp" id="man" placeholder="' + (gpo ? 'Atau ketik kode MKL, mis. MKL/201126-0001' : jht || drv ? 'Atau ketik kode IDS / MKL, mis. MKL/201126-0001' : ids ? 'Atau ketik kode IDS, mis. IDS/191126-0001' : 'Atau ketik kode KC') + '" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key===\'Enter\')manual()"><div class="row"><button class="btn pri" style="flex:1" onclick="manual()">' + (gpo ? 'Cek PO' : ldg ? 'Cek Surat Jalan' : ids ? 'Tambah ke keranjang' : 'Cek KC') + '</button></div></div>' +
-    (ldg || gpo ? '<div id="rc"></div>' : ids ? '<div id="cart" class="cart"></div><div id="cbar"></div>' + (drv ? '<div id="jobs"></div>' : '') : '<div id="rc"></div>') +
+    '<div class="card"><input class="inp" id="man" placeholder="' + (gpo ? 'Atau ketik kode MKL, mis. MKL/201126-0001' : jht || drv ? 'Atau ketik kode IDS / MKL, mis. MKL/201126-0001' : ids ? 'Atau ketik kode IDS, mis. IDS/191126-0001' : 'Atau ketik kode KC') + '" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key===\'Enter\')manual()"><div class="row"><button class="btn pri" style="flex:1" onclick="manual()">' + (gpo ? 'Cek PO' : ldg ? 'Terima di Loading' : ids ? 'Tambah ke keranjang' : 'Cek KC') + '</button></div></div>' +
+    (ldg ? '<div id="lpro"></div><div id="rc"></div>' : gpo ? '<div id="rc"></div>' : ids ? '<div id="cart" class="cart"></div><div id="cbar"></div>' + (drv ? '<div id="jobs"></div>' : '') : '<div id="rc"></div>') +
     '<div class="mut" id="info" style="font-size:11px;margin-top:6px"></div>';
-  if (jht) drawCart(); else if (drv) { drawDCart(); loadJobs_(); } else if (ldg) rcL_(); else if (gpo) rcG_(); else rc();
+  if (jht) drawCart(); else if (drv) { drawDCart(); loadJobs_(); } else if (ldg) { rcL_(); ldgAntre_(); } else if (gpo) rcG_(); else rc();
   if (!stream) kamera(); else { var v = $('v'); v.srcObject = stream; playV_(v); kontrol_(); info_(); $('cam').onclick = fokus_; }
 }
 function rc() { if (!$('rc')) return; $('rc').innerHTML = recent.length ? '<div class="lbl">Selesai sesi ini</div>' + recent.map(function (r) { var st = r.st === 'kirim' ? '<span class="tag">⏳ menyimpan…</span>' : r.st === 'gagal' ? '<span class="tag s" style="color:var(--bad)">✗ gagal</span>' : '<span class="tag" style="color:var(--ok)">✓ tersimpan' + (r.ulang ? ' (sudah)' : '') + '</span>';
@@ -732,14 +749,13 @@ function newRef_() { return 'WA-' + Date.now().toString(36) + '-' + Math.random(
 function jhtAdd(ids) {
   if (CART.some(function (c) { return c.d.ids === ids; })) { pesan_(ids + ' sudah di keranjang'); return; }
   if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
-  var mk = /^MKL\//.test(ids), c = { d: { ids: ids, items: [], nama: '', aksi: '', po: mk }, cek: true, ref: newRef_(), final: true, sendiri: false, cnt: {}, cacat: {}, tidak: {}, lebih: [], salah: [], buka: {}, lmode: {}, lq: {}, lhasil: {}, lpilih: {} };
+  var mk = /^MKL\//.test(ids), c = { d: { ids: ids, items: [], nama: '', aksi: '', po: mk }, cek: true, ref: newRef_(), final: true, sendiri: false, luar: [] }; /* isian: edInit_ (editor 11/12) */
   CART.push(c); drawCart();
   var buang = function () { var i = CART.indexOf(c); if (i >= 0) CART.splice(i, 1); drawCart(); };
   api(mk ? 'mcek' : 'jcek', mk ? { token: ST.token, mkl: ids } : { token: ST.token, ids: ids }).then(function (r) {
     if (CART.indexOf(c) < 0) return; // sudah dihapus dari keranjang selagi diperiksa
     if (!r.aksi) { buang(); pesan_(ids + ': ' + r.pesan, 4000); return; }
-    r.items.forEach(function (it) { c.cnt[it.kc] = {}; it.parts.forEach(function (p) { c.cnt[it.kc][p.key] = p.max; }); });
-    c.d = r; c.cek = false; drawCart(); kilat_(ids + ' masuk keranjang');
+    c.d = r; edInit_(c); c.cek = false; drawCart(); kilat_(ids + ' masuk keranjang');
   }).catch(function (e) { buang(); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_(ids + ': ' + e.message, 4500); });
 }
 function kilat_(m) { var h = $('hint'); if (!h) return; if (kilat_.h !== h) { kilat_.h = h; kilat_.o = h.innerHTML; } /* simpan teks asli SEKALI: scan beruntun tidak membuat petunjuk macet */
@@ -755,26 +771,19 @@ function drawCart() {
   }).join('') : '<div class="mut" style="padding:6px 2px">Keranjang kosong. Scan QR di Surat Jalan / PO Penjahit.</div>';
   $('cbar').innerHTML = n ? '<button class="btn pri" style="width:100%" ' + (nCek ? 'disabled' : 'onclick="proses_()"') + '>' + (nCek ? 'Memeriksa ' + nCek + ' kode…' : 'Proses keranjang (' + n + ')') + '</button>' : '';
 }
-function prevHtml_(it, cnt, final, cacat, tdk) {
-  var tq = tdk && tdk.qty || 0, rows = bentuk_(it.nama, cnt), kur = final ? it.parts.map(function (p) { return { nama: p.nama, q: p.max - (cnt[p.key] || 0) - tq * p.per }; }).filter(function (x) { return x.q > 0; }) : [];
-  return (rows.length ? rows.map(function (r) { return '<b>' + r.qty + '</b> ' + esc(r.nama); }).join(' + ') : '<b>0</b> barang') + (cacat ? '<div class="k">Termasuk cacat: ' + cacat + ' ' + esc(it.nama) + '</div>' : '') +
-    (tq ? '<div class="k">Tidak ada: ' + tq + ' ' + esc(it.nama) + (tdk.alasan ? ' · ' + esc(tdkLabel_(tdk.alasan)) : ' · <b>pilih alasannya</b>') + '</div>' : '') + (kur.length ? '<div class="k">Kurang: ' + kur.map(function (x) { return x.q + ' ' + esc(x.nama); }).join(', ') + '</div>' : '');
-}
 function proses_() {
   var T = CART.filter(function (c) { return c.d.aksi === 'TERIMA'; }), S = CART.filter(function (c) { return c.d.aksi === 'SELESAI'; }), h = '';
   if (T.length) h += '<div class="kp">Terima barang (' + T.length + ')</div><div class="mut">Barang potong sudah sampai di penjahit. Stock: Surat Jalan 3 lembar dipegang penjahit. PO: PO Penjahit dipegang penjahit, PO Gudang ikut barang jadi nanti.</div>' + T.map(function (c) { return '<div class="kcbox"><b>' + esc(c.d.ids) + '</b> · ' + esc(c.d.nama) + (c.d.po ? ' · ' + esc(c.d.identitas) + (c.d.antarOleh ? ' · diantar ' + esc(c.d.antarOleh) : ' · ambil sendiri') : '') + '<div class="mut">' + c.d.items.map(function (it) { return esc(it.label || it.kc) + ' ' + esc(it.nama) + ' (' + it.qty + ')'; }).join('<br>') + '</div></div>'; }).join('') +
     '<button class="btn pri" style="width:100%;margin:4px 0 14px" id="goT" onclick="kirimTerima_()">Terima ' + T.length + ' barang masuk</button>';
-  if (S.length) h += '<div class="kp">Selesai jahit (' + S.length + ')</div><div class="mut">Isi jumlah per bagian yang <b>dikirim sekarang</b>. Angka awal = semua sisa. Sistem membentuk SPREI lengkap, sisanya jadi SPSAJA / SET / SARBAN / SARGUL.</div>' + S.map(function (c) {
-    var i = CART.indexOf(c), d = c.d;
-    var opsi = d.po ? '<div class="opt"><span><b>PO: sekali kirim per MKL.</b> Yang tidak jadi dicatat kurang. Bila ada barang <b>cacat</b> (tetap dihitung dijahit), <b>salah cutting</b> atau <b>barang lebih</b>, tekan tombolnya di No barang itu. Barang penyesuaian dari Admin Produksi wajib ikut dikirim bersama MKL ini.</span></div>' : d.bolehSebagian ? '<label class="opt"><input type="radio" name="f' + i + '" ' + (c.final ? 'checked' : '') + ' onchange="setFinal_(' + i + ',true)"><span><b>Semua selesai</b> · kirim lembar Putih + Kuning. Yang tidak terkirim dicatat kurang.</span></label><label class="opt"><input type="radio" name="f' + i + '" ' + (c.final ? '' : 'checked') + ' onchange="setFinal_(' + i + ',false)"><span><b>Sebagian</b> · kirim lembar Putih dulu; sisanya nanti dengan lembar Kuning (kiriman terakhir).</span></label>'
-      : '<div class="opt"><span><b>Kiriman terakhir</b> (lembar Kuning). Yang tidak terkirim dicatat kurang dan tidak diproduksi ulang.</span></div>';
-    var lewat = '<div class="mut" style="margin-top:8px">Barang ke gudang dibawa oleh:</div><label class="opt"><input type="radio" name="s' + i + '" ' + (c.sendiri ? '' : 'checked') + ' onchange="CART[' + i + '].sendiri=false"><span><b>Dijemput driver</b> (masuk daftar jemput driver)</span></label><label class="opt"><input type="radio" name="s' + i + '" ' + (c.sendiri ? 'checked' : '') + ' onchange="CART[' + i + '].sendiri=true"><span><b>Diantar sendiri</b> oleh penjahit ke gudang</span></label>';
-    return '<div class="kcbox"><div><b>' + esc(d.ids) + '</b> · ' + esc(d.nama) + (d.po ? ' · ' + esc(d.identitas) : ' · kiriman ' + d.ke) + '</div>' + opsi + lewat + d.items.map(function (it, k) {
-      return '<div class="kcbox"><div><b>' + esc(it.label || it.kc) + '</b> · ' + it.qty + ' pcs</div><div class="mut" style="word-break:break-word">' + esc(it.nama) + (it.kp === 'LEMPENGAN' ? ' · <b style="color:var(--ink)">' + esc(it.sku) + '</b> <span class="tag">LEMPENGAN</span>' : '') + '</div>' + gantiHtml_(it) + it.parts.map(function (p) {
-        return '<div class="prt"><label>' + esc(p.label) + (p.per > 1 ? ' <span class="mut">(' + p.per + '/pcs)</span>' : '') + '<div class="mut" style="font-size:12px">sisa ' + p.max + (p.terkirim ? ' · sudah ' + p.terkirim : '') + '</div></label><input type="number" inputmode="numeric" min="0" max="' + p.max + '" value="' + (c.cnt[it.kc][p.key]) + '" data-i="' + i + '" data-kc="' + esc(it.kc) + '" data-k="' + p.key + '" oninput="setCnt_(this)"></div>';
-      }).join('') +
-        '<div class="pv" id="pv' + i + '_' + esc(it.kc) + '">' + prevHtml_(it, c.cnt[it.kc], c.final || !d.bolehSebagian, c.cacat[it.kc], c.tidak[it.kc]) + '</div><div id="ak' + i + '_' + k + '">' + aksiHtml_(i, k) + '</div></div>';
-    }).join('') + '<button class="btn" style="width:100%;margin-top:4px" onclick="penuh_(' + i + ')">Isi semua lengkap</button></div>';
+  EDS = {};
+  if (S.length) h += '<div class="kch" style="margin-top:4px"><div class="kp" style="margin:0">Selesai jahit (' + S.length + ')</div><button class="chip" style="margin-left:auto;padding:6px 13px" aria-label="Panduan" onclick="panduan_()">?</button></div>' + S.map(function (c) {
+    var i = CART.indexOf(c), d = c.d, e = 'p' + i; EDS[e] = c;
+    var opsi = d.po ? '<div class="opt"><span><b>PO: sekali kirim per MKL.</b> Barang penyesuaian dari Admin Produksi wajib ikut dikirim bersama MKL ini.</span></div>' : d.bolehSebagian ? '<div class="seg2"><label class="opt"><input type="radio" name="f' + i + '" ' + (c.final ? 'checked' : '') + ' onchange="edMode_(\'' + e + '\',true)"><span><b>Kirim semua</b><br><span class="mut">lembar Putih + Kuning</span></span></label><label class="opt"><input type="radio" name="f' + i + '" ' + (c.final ? '' : 'checked') + ' onchange="edMode_(\'' + e + '\',false)"><span><b>Kirim sebagian</b><br><span class="mut">Putih dulu, sisanya nanti</span></span></label></div>'
+      : '<div class="opt"><span><b>Kiriman terakhir</b> (lembar Kuning). Yang tidak dikirim dicatat tidak ada / kurang.</span></div>';
+    var lewat = '<div class="seg2"><label class="opt"><input type="radio" name="s' + i + '" ' + (c.sendiri ? '' : 'checked') + ' onchange="CART[' + i + '].sendiri=false"><span><b>Dijemput driver</b></span></label><label class="opt"><input type="radio" name="s' + i + '" ' + (c.sendiri ? 'checked' : '') + ' onchange="CART[' + i + '].sendiri=true"><span><b>Antar sendiri</b></span></label></div>';
+    return '<div class="kcbox top"><div><b>' + esc(d.ids) + '</b> · ' + esc(d.nama) + (d.po ? ' · ' + esc(d.identitas) : ' · kiriman ' + d.ke) + '</div>' + opsi + lewat + edLuarHtml_(e) +
+      '<div class="mut" id="eh_' + e + '" style="font-size:13px;margin-top:8px">' + edHint_(e) + '</div><div id="ed_' + e + '">' + d.items.map(function (it, k) { return edBox_(e, k); }).join('') + '</div>' +
+      '<button class="btn sm" style="width:100%;margin-top:4px" onclick="edReset_(\'' + e + '\')">Reset ke ' + (d.po ? 'PO' : 'Surat Jalan') + '</button></div>';
   }).join('') + '<button class="btn pri" style="width:100%;margin-top:8px" id="goS" onclick="kirimSelesai_()">Kirim hasil (' + S.length + ')</button>';
   $('sh').innerHTML = '<div class="sheetx">' + h + '<button class="btn" style="width:100%;margin-top:10px" onclick="tutup()">Tutup</button></div>';
   $('ov').className = 'on'; busy = true;
@@ -785,134 +794,188 @@ function gantiHtml_(it) {
   return '<div class="pv" style="border:1px dashed var(--pri);border-radius:10px;padding:6px 8px;margin:6px 0"><b style="color:var(--pri)">Barang penyesuaian</b> <span class="mut">(ikut dikirim)</span><br>' +
     it.ganti.map(function (g) { return '<b>' + g.qty + '</b> ' + esc(g.nama) + ' <span class="mut">(ganti ' + esc(String(g.alasan).toLowerCase()) + ')</span>'; }).join('<br>') + '</div>';
 }
-/* ===== TOMBOL PER BARIS (28/11, langkah 5): Cacat · Salah cutting (PO saja) · Lebih, langsung di No / KC barangnya.
- * Fungsinya : PIC tidak perlu turun ke bawah & memilih baris lagi. Tombol hanya menggambar ulang barisnya sendiri (layar tidak loncat).
- * Cacat     : qty baris 1 -> sekali tekan langsung cacat (tekan lagi = batal). Qty > 1 -> pilih berapa yang cacat (tombol angka / isi).
- *             Cacat diambil dari barang jadi, tetap dihitung dijahit; PO -> perlu dilengkapi (Penyesuaian / Urgent), Stock -> Reject di Loading.
- * Salah cutting (PO): ketik nama barang yang terpotong salah + jumlah (tetap dijahit, masuk stok gudang). Lebih: pilih barang/komponen + jumlah. */
-function itAt_(i, k) { return CART[i].d.items[k]; }
-function jadiQty_(it, cnt) { var u = bentuk_(it.nama, cnt).filter(function (r) { return r.jenis === 'JADI'; })[0]; return u ? u.qty : 0; }
-function aksiHtml_(i, k) {
-  var c = CART[i], it = itAt_(i, k), d = c.d, b = c.buka[it.kc] || '', nc = c.cacat[it.kc] || 0, sal = c.salah.filter(function (l) { return l.kc === it.kc; }), leb = c.lebih.filter(function (l) { return l.kc === it.kc; });
-  var tb = function (key, lbl, on, n) { return '<button class="btn sm rowb' + (on ? ' on' : '') + (key === 'cacat' && n ? ' bad' : '') + '" onclick="aksi_(' + i + ',' + k + ',\'' + key + '\')">' + lbl + (n ? ' · ' + n : '') + '</button>'; };
-  var td = c.tidak[it.kc] || {}, h = '<div class="rowa">' + tb('cacat', 'Cacat', b === 'cacat', nc) + tb('tidak', 'Tidak ada', b === 'tidak', td.qty || 0) + (d.po ? tb('salah', 'Salah cutting', b === 'salah', sal.reduce(function (a, l) { return a + l.qty; }, 0)) : '') +
-    tb('lebih', 'Lebih', b === 'lebih', leb.reduce(function (a, l) { return a + l.qty; }, 0)) + '</div>';
-  if (b === 'tidak') { /* 06/12: barang memang tidak ada di penjahit (bahan habis / tidak terpotong). Alasan wajib. */
-    var mt = tdkMaks_(it), pt = []; for (var z = 0; z <= Math.min(mt, 8); z++) pt.push(z);
-    h += '<div class="rowp"><div class="mut" style="font-size:12px">Berapa pcs yang <b>tidak ada</b> di penjahit? (dari ' + mt + ')</div><div class="rowa">' + pt.map(function (n) { return '<button class="btn sm rowb' + (n === (td.qty || 0) ? ' on' : '') + '" onclick="setTidakN_(' + i + ',' + k + ',' + n + ')">' + n + '</button>'; }).join('') +
-      (mt > 8 ? '<input type="number" inputmode="numeric" min="0" max="' + mt + '" value="' + (td.qty || 0) + '" style="width:76px" onchange="setTidakN_(' + i + ',' + k + ',this.value)">' : '') + '</div>' +
-      (td.qty ? '<div class="mut" style="font-size:12px;margin-top:8px">Alasannya? <b style="color:var(--bad)">wajib</b></div><div class="rowa">' + [['BAHAN HABIS', 'Bahan habis'], ['TIDAK TERPOTONG', 'Tidak terpotong'], ['LAINNYA', 'Lainnya']].map(function (x) {
-        var on = x[0] === 'LAINNYA' ? /^LAINNYA/i.test(td.alasan || '') : String(td.alasan || '').toUpperCase() === x[0];
-        return '<button class="btn sm rowb' + (on ? ' on' : '') + '" onclick="setTidakA_(' + i + ',' + k + ',\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
-        (/^LAINNYA/i.test(td.alasan || '') ? '<input class="inp" id="ta' + i + '_' + k + '" style="width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;text-align:left" maxlength="150" placeholder="Tulis alasannya" value="' + esc(String(td.alasan).replace(/^LAINNYA:?\s*/i, '')) + '" oninput="setTidakL_(' + i + ',' + k + ',this.value)">' : '') : '') +
-      '<div class="mut" style="font-size:12px;margin-top:4px">Tidak dihitung output / upah. PO: masuk daftar kekurangan untuk PO urgent / penyesuaian.</div></div>';
+/* ===== EDITOR UPDATE SELESAI (11/12, layar baru): IDS -> KC -> barang UTUH dulu, komponen baru di "Detail". =====
+ * Fungsinya : penjahit cukup menekan +/− di samping nama barang (angka awal = jumlah utuh di Surat Jalan / PO). Hal yang jarang
+ *             (lebih komponen, kurang komponen, cacat) disembunyikan di tombol Detail -> kartu melayang "+ Lebih | − Kurang | Cacat".
+ * Arti angka (keputusan 11/12):
+ *   Utuh −      = barang TIDAK ADA (tidak terpotong cutting & tidak dikerjakan) -> TIDAK_ADA alasan "Tidak terpotong" (bukan output).
+ *                 PO -> masuk "PO belum dilengkapi". Hanya pada kiriman terakhir; kiriman sebagian = sisanya dikirim nanti.
+ *   Utuh +      = barang utuh LEBIH dari Surat Jalan -> LEBIH (ikut ke gudang).
+ *   Detail +    = komponen tambahan (sampai sisa SJ = kiriman biasa, di atasnya = LEBIH komponen).
+ *   Detail −    = komponen KURANG (hilang / tidak jadi) -> KURANG.
+ *   Detail Cacat= komponen (atau 1 set utuh) cacat: tetap dijahit & dikirim, dicatat CACAT -> Reject di Loading / PO dilengkapi.
+ *   "+ Barang yang nggak ada di Surat Jalan" = nama ketik bebas + qty -> LEBIH ket "DI LUAR SURAT JALAN" (tetap output, ditandai
+ *                 untuk Admin Penjahit saat konfirmasi output; namanya dirapikan PIC Loading sebelum ke Gudang).
+ * Editor dipakai ulang oleh Loading (Proses IDS): state ada di objek E (EDS[e]); e = kunci teks ('p0', 'L').
+ * PERAWATAN: hitungan payload HANYA di edHit_ (preview & kirim memakai fungsi yang sama -> tidak bisa beda). */
+var EDS = {};
+function edInit_(E) {
+  E.u = {}; E.adj = {}; E.pilih = {}; E.luar = E.luar || []; E.tab = 'p';
+  E.d.items.forEach(function (it) {
+    it.u0 = Math.min.apply(null, it.parts.map(function (p) { return Math.floor(p.max / (p.per || 1)); }));
+    E.u[it.kc] = it.u0; E.adj[it.kc] = {}; E.pilih[it.kc] = true;
+  });
+}
+function edFinal_(E) { return E.d.po ? true : E.d.bolehSebagian ? !!E.final : true; }
+function edKirim_(E, it) { return edFinal_(E) || !!E.pilih[it.kc]; }
+function edA_(E, it, key) { var a = E.adj[it.kc]; if (!a[key]) a[key] = { p: 0, m: 0, c: 0 }; return a[key]; }
+/** Inti hitungan satu barang -> {cnt, c2, cac, cacU, tidak, lebih[], kurang[], jadi[]} (dipakai preview & payload). */
+function edHit_(E, it) {
+  var o = { cnt: {}, c2: {}, cac: {}, cacU: 0, tidak: 0, lebih: [], kurang: [], jadi: [], kirim: edKirim_(E, it) }, fin = edFinal_(E), lb = {}, ex = {}, adaEx = false;
+  var tamb = function (nm, q) { if (q > 0) lb[nm] = (lb[nm] || 0) + q; };
+  if (!o.kirim) { it.parts.forEach(function (p) { o.cnt[p.key] = 0; }); return o; }
+  var U = E.u[it.kc] || 0, ub = Math.min(U, it.u0), a = E.adj[it.kc] || {};
+  o.tidak = fin ? it.u0 - ub : 0; tamb(it.nama, U - it.u0);
+  it.parts.forEach(function (p) {
+    var x = a[p.key] || {}, tot = ub * p.per + (x.p || 0) - (x.m || 0), cap = p.max - o.tidak * p.per, n = Math.max(0, Math.min(tot, cap));
+    o.cnt[p.key] = n; ex[p.key] = Math.max(0, tot - cap); if (ex[p.key]) adaEx = true;
+    var cc = Math.min(x.c || 0, n); if (cc) o.cac[p.key] = cc; o.c2[p.key] = n - cc;
+    if (fin && cap - n > 0) o.kurang.push({ nama: p.nama, q: cap - n });
+  });
+  /* komponen lebih dibentuk seperti hasil biasa: SPSAJA+SARBAN+SARGUL -> SPREI, SARBAN+SARGUL -> SET (nama sesuai pilihan "lebih" server) */
+  if (adaEx) bentuk_(it.nama, ex).forEach(function (r) { tamb(r.nama, r.qty); });
+  o.jadi = bentuk_(it.nama, o.c2);
+  var ut = o.jadi.filter(function (r) { return r.jenis === 'JADI'; })[0], uq = ut ? ut.qty : 0;
+  o.cacU = Math.min((a._U && a._U.c) || 0, uq); if (o.cacU) ut.qty -= o.cacU;
+  o.jadi = o.jadi.filter(function (r) { return r.qty > 0; });
+  o.lebih = Object.keys(lb).map(function (nm) { return { nama: nm, qty: lb[nm] }; });
+  return o;
+}
+function edPayload_(E) {
+  var r = { final: edFinal_(E), hasil: {}, cacat: {}, cacatPart: {}, tidak: {}, lebih: [] };
+  E.d.items.forEach(function (it) {
+    var h = edHit_(E, it); r.hasil[it.kc] = h.cnt;
+    if (h.cacU) r.cacat[it.kc] = h.cacU;
+    if (Object.keys(h.cac).length) r.cacatPart[it.kc] = h.cac;
+    if (h.tidak) r.tidak[it.kc] = { qty: h.tidak, alasan: 'TIDAK TERPOTONG' };
+    h.lebih.forEach(function (l) { r.lebih.push({ kc: it.kc, nama: l.nama, qty: l.qty }); });
+  });
+  (E.luar || []).forEach(function (l) { if (String(l.nama || '').trim() && l.qty > 0) r.lebih.push({ kc: E.d.items[0].kc, nama: String(l.nama).trim(), qty: l.qty, bebas: true }); });
+  return r;
+}
+/** Cek sebelum kirim: teks salah (string) atau ''. */
+function edSalah_(E) {
+  var id = E.d.ids;
+  if (!edFinal_(E) && !E.d.items.some(function (it) { return E.pilih[it.kc]; })) return id + ': pilih dulu KC yang dikirim sekarang.';
+  var lu = (E.luar || []).filter(function (l) { return l.qty > 0 && String(l.nama || '').trim().length < 3; })[0];
+  if (lu) return id + ': tulis nama barang yang tidak ada di Surat Jalan.';
+  return '';
+}
+function edJml_(E, it) { var a = E.adj[it.kc] || {}, n = 0; Object.keys(a).forEach(function (k) { n += (a[k].p || 0) + (a[k].m || 0) + (a[k].c || 0); }); return n; }
+function edRingkas_(E, it) {
+  var h = edHit_(E, it), asal = E.d.po ? 'PO' : 'SJ';
+  if (!h.kirim) return '<span class="mut">Tidak dikirim sekarang (menunggu kiriman berikutnya).</span>';
+  var s = h.jadi.length ? h.jadi.map(function (r) { return '<b>' + r.qty + '</b> ' + esc(r.nama); }).join(' + ') : '<b>0</b> barang';
+  var t = [];
+  if (h.tidak) t.push('<span class="k">Tidak ada ' + h.tidak + ' (tidak terpotong)</span>');
+  if (h.kurang.length) t.push('<span class="k">Kurang: ' + h.kurang.map(function (x) { return x.q + ' ' + esc(x.nama); }).join(', ') + '</span>');
+  var cc = Object.keys(h.cac).map(function (k) { var p = it.parts.filter(function (x) { return x.key === k; })[0]; return h.cac[k] + ' ' + esc(p.nama); });
+  if (h.cacU) cc.unshift(h.cacU + ' ' + esc(it.nama) + ' (utuh)');
+  if (cc.length) t.push('<span class="k">Cacat: ' + cc.join(', ') + '</span>');
+  if (h.lebih.length) t.push('<span class="lb">Lebih: ' + h.lebih.map(function (x) { return x.qty + ' ' + esc(x.nama); }).join(', ') + '</span>');
+  return 'Dikirim: ' + s + (t.length ? '<div>' + t.join('<br>') + '</div>' : '') + (!edFinal_(E) && (E.u[it.kc] || 0) < it.u0 ? '<div class="mut">Sisa ' + (it.u0 - E.u[it.kc]) + ' dikirim nanti (lembar Kuning).</div>' : '') + '';
+}
+function edStp_(call, n, lbl) {
+  return '<div class="stp"><button type="button" aria-label="Kurangi ' + esc(lbl) + '" onclick="' + call + ',-1)">−</button><input type="number" inputmode="numeric" min="0" value="' + n + '" aria-label="' + esc(lbl) + '" onchange="' + call + ',0,this.value)"><button type="button" aria-label="Tambah ' + esc(lbl) + '" onclick="' + call + ',1)">+</button></div>';
+}
+function edBox_(e, k) {
+  var E = EDS[e], it = E.d.items[k], seb = !edFinal_(E), on = edKirim_(E, it), nj = edJml_(E, it), lbl = it.label || it.kc;
+  var head = '<div class="kch">' + (seb ? '<label class="pk"><input type="checkbox" ' + (E.pilih[it.kc] ? 'checked' : '') + ' onchange="edPilih_(\'' + e + '\',' + k + ',this.checked)"><b>' + esc(lbl) + '</b></label>' : '<b>' + esc(lbl) + '</b>') +
+    ' <span class="mut">· ' + (E.d.po ? 'PO' : 'SJ') + ' ' + it.qty + ' pcs' + (it.u0 !== it.qty ? ' · sisa ' + it.u0 : '') + '</span>' + (it.kp === 'LEMPENGAN' ? ' <span class="tag">LEMPENGAN</span>' : '') + '</div>';
+  if (!on) return '<div class="kcbox off" id="kb_' + e + '_' + k + '">' + head + '<div class="mut" style="word-break:break-word;font-size:13px">' + esc(it.nama) + '</div></div>';
+  return '<div class="kcbox" id="kb_' + e + '_' + k + '">' + head + (typeof gantiHtml_ === 'function' ? gantiHtml_(it) : '') +
+    '<div class="urow"><div class="un">' + esc(it.nama) + (it.kp === 'LEMPENGAN' ? '<div class="mut" style="font-size:11px">' + esc(it.sku) + '</div>' : '') + '</div>' + edStp_('edU_(\'' + e + '\',' + k, E.u[it.kc] || 0, it.nama) + '</div>' +
+    '<div class="pv">' + edRingkas_(E, it) + '</div>' +
+    '<button type="button" class="btn sm dtb' + (nj ? ' on' : '') + '" onclick="edDet_(\'' + e + '\',' + k + ')">Detail' + (nj ? ' · ' + nj : '') + '</button></div>';
+}
+function edRe_(e, k) { var el = $('kb_' + e + '_' + k); if (el) el.outerHTML = edBox_(e, k); }
+function edNum_(v, d, cur) { if (v !== undefined) { var n = Math.floor(Number(v)); return isFinite(n) && n >= 0 ? n : 0; } return Math.max(0, cur + d); }
+function edU_(e, k, d, v) {
+  var E = EDS[e], it = E.d.items[k], n = edNum_(v, d, E.u[it.kc] || 0);
+  if (n > it.u0 + 999) n = it.u0 + 999;
+  if (n < it.u0 && d < 0 && n === it.u0 - 1 && edFinal_(E)) pesan_('Utuh − = barang TIDAK ADA (tidak terpotong). Komponen yang kurang: pakai Detail › −', 3500);
+  if (n > it.u0 && d > 0 && n === it.u0 + 1) pesan_('Melebihi ' + (E.d.po ? 'PO' : 'Surat Jalan') + ' = barang LEBIH', 2500);
+  E.u[it.kc] = n; edNanti_(v, function () { edRe_(e, k); if (EDS._det && EDS._det.e === e) edCard_(); });
+}
+/* isian diketik: 'change' jalan saat blur -> gambar ulang SETELAH blur selesai (hindari error DOM 'node to be removed') */
+function edNanti_(v, f) { if (v === undefined) f(); else setTimeout(f, 0); }
+function edPilih_(e, k, v) { var E = EDS[e]; E.pilih[E.d.items[k].kc] = !!v; edRe_(e, k); }
+/* ---- kartu melayang Detail: + Lebih | − Kurang | Cacat ---- */
+function edDet_(e, k) { EDS._det = { e: e, k: k }; EDS[e].tab = EDS[e].tab || 'p'; edCard_(); }
+function edTab_(t) { var x = EDS._det; EDS[x.e].tab = t; edCard_(); }
+function edTutupDet_() { EDS._det = null; var d = $('dt'); if (d) d.className = ''; }
+function edCard_() {
+  var x = EDS._det; if (!x) return; var E = EDS[x.e], it = E.d.items[x.k], t = E.tab, h = edHit_(E, it), multi = it.parts.length > 1 || it.parts[0].per > 1;
+  var ub = Math.min(E.u[it.kc] || 0, it.u0);
+  var rows = it.parts.map(function (p) {
+    var a = (E.adj[it.kc] || {})[p.key] || {}, f = t === 'p' ? 'p' : t === 'm' ? 'm' : 'c', base = ub * p.per, sisa = p.max - h.tidak * p.per - base;
+    var info = t === 'p' ? (sisa > 0 ? 'sisa ' + (E.d.po ? 'PO' : 'SJ') + ' ' + sisa + ' (bukan lebih)' : 'di atas ' + (E.d.po ? 'PO' : 'SJ') + ' = lebih') : t === 'm' ? 'dari ' + base + ' (utuh × ' + p.per + ')' : 'dikirim ' + (h.cnt[p.key] || 0);
+    return '<div class="drow"><div><b>' + esc(p.label) + '</b><div class="mut" style="font-size:11px;word-break:break-word">' + esc(p.nama) + ' · ' + info + '</div></div>' + edStp_('edAdj_(\'' + p.key + '\',\'' + f + '\'', a[f] || 0, p.label) + '</div>';
+  });
+  if (t === 'c' && multi) { var u = (E.adj[it.kc] || {})._U || {}; rows.unshift('<div class="drow"><div><b>1 set utuh</b><div class="mut" style="font-size:11px;word-break:break-word">' + esc(it.nama) + ' · cacat sebagai barang lengkap</div></div>' + edStp_('edAdj_(\'_U\',\'c\'', u.c || 0, 'utuh cacat') + '</div>'); }
+  var ket = t === 'p' ? 'Komponen <b>tambahan</b> yang ikut dikirim. Melebihi ' + (E.d.po ? 'PO' : 'Surat Jalan') + ' = barang lebih (masuk gudang).' : t === 'm' ? 'Komponen yang <b>kurang</b> (hilang / tidak jadi) dari jumlah utuh. Barang utuh yang tidak terpotong: pakai tombol − di samping nama.' : 'Komponen yang <b>cacat</b>: tetap dijahit & ikut dikirim, dicatat cacat (Reject di Loading).';
+  var tb = function (k2, l) { return '<button type="button" class="btn sm rowb' + (t === k2 ? ' on' : '') + '" onclick="edTab_(\'' + k2 + '\')">' + l + '</button>'; };
+  var d = $('dt'); if (!d) { d = document.createElement('div'); d.id = 'dt'; document.body.appendChild(d); d.onclick = function (ev) { if (ev.target === d) edTutupDet_(); }; }
+  d.innerHTML = '<div class="dtc' + (d.className === 'on' ? ' tetap' : '') + '" role="dialog" aria-label="Detail"><div class="kch"><b>' + esc(it.label || it.kc) + '</b> <span class="mut">· utuh ' + (E.u[it.kc] || 0) + '</span><button class="x" style="margin-left:auto" aria-label="Tutup" onclick="edTutupDet_()">×</button></div>' +
+    '<div class="mut" style="font-size:12px;word-break:break-word">' + esc(it.nama) + '</div><div class="rowa">' + tb('p', '+ Lebih') + tb('m', '− Kurang') + tb('c', 'Cacat') + '</div>' +
+    '<div class="mut" style="font-size:12px;margin:8px 0 2px">' + ket + '</div>' + rows.join('') + '<div class="pv" style="border-top:1px solid var(--line);padding-top:8px">' + edRingkas_(E, it) + '</div>' +
+    '<button class="btn pri" style="width:100%;margin-top:10px" onclick="edTutupDet_()">Selesai</button></div>';
+  d.className = 'on';
+}
+function edAdj_(key, f, d, v) {
+  var x = EDS._det, E = EDS[x.e], it = E.d.items[x.k], a = edA_(E, it, key), ub = Math.min(E.u[it.kc] || 0, it.u0), n = edNum_(v, d, a[f] || 0);
+  if (n > 999) n = 999;
+  if (f === 'm') { var p = it.parts.filter(function (q) { return q.key === key; })[0], mx = ub * p.per + (a.p || 0); if (n > mx) { n = mx; pesan_('Maksimal ' + mx); } }
+  a[f] = n;
+  if (f === 'c') { /* cacat tidak boleh melebihi yang dikirim -> pakai hasil edHit_ (sudah dipotong) */
+    var h = edHit_(E, it); if (key === '_U') { if (n > h.cacU) { a.c = h.cacU; pesan_('Maksimal ' + h.cacU + ' set utuh'); } } else if (n > (h.cac[key] || 0)) { a.c = h.cac[key] || 0; pesan_('Maksimal ' + a.c + ' (yang dikirim)'); }
   }
-  if (b === 'cacat') {
-    var mx = jadiQty_(it, c.cnt[it.kc]), pil = []; for (var n = 0; n <= Math.min(mx, 8); n++) pil.push(n);
-    h += '<div class="rowp"><div class="mut" style="font-size:12px">Berapa yang cacat? (dari ' + mx + ' barang jadi)</div><div class="rowa">' + pil.map(function (n) { return '<button class="btn sm rowb' + (n === nc ? ' on' : '') + '" onclick="setCacatN_(' + i + ',' + k + ',' + n + ')">' + n + '</button>'; }).join('') +
-      (mx > 8 ? '<input type="number" inputmode="numeric" min="0" max="' + mx + '" value="' + nc + '" style="width:76px" onchange="setCacatN_(' + i + ',' + k + ',this.value)">' : '') + '</div></div>';
-  }
-  if (b === 'salah') h += '<div class="rowp">' + sal.map(function (l) { return '<div class="pv"><b>' + l.qty + '</b> ' + esc(l.nama) + ' <button class="x" style="margin-left:6px" onclick="hapusL_(' + i + ',' + k + ',\'salah\',\'' + esc(l.nama) + '\')">×</button></div>'; }).join('') +
-    '<div class="prt"><input id="sn' + i + '_' + k + '" style="flex:1;min-width:0;text-align:left;font-size:14px" autocapitalize="characters" placeholder="Nama barang salah, mis. SPREI-160-30_HB_BEAR"><input type="number" inputmode="numeric" min="1" id="sq' + i + '_' + k + '" placeholder="pcs"></div>' +
-    '<button class="btn" style="width:100%;margin-top:6px" onclick="addSalah_(' + i + ',' + k + ')">+ Tambah salah cutting di ' + esc(it.label || it.kc) + '</button><div class="mut" style="font-size:12px;margin-top:4px">Tetap dijahit, masuk stok gudang.</div></div>';
-  if (b === 'lebih') {
-    // 01/12: barang lebih bisa di luar PO / Surat Jalan -> cari di Data_Base dengan kata bebas ("sprei 180 20 polos hitam" / "polos hitam")
-    var ada = it.lebihOpsi && it.lebihOpsi.length, md = c.lmode[it.kc] || (ada ? 'po' : 'luar'), asal = d.po ? 'PO' : 'Surat Jalan', pl = c.lpilih[it.kc];
-    h += '<div class="rowp">' + leb.map(function (l) { return '<div class="pv"><b>' + l.qty + '</b> ' + esc(l.nama) + (l.luar ? ' <span class="tag s">di luar ' + asal + '</span>' : '') + ' <button class="x" style="margin-left:6px" onclick="hapusL_(' + i + ',' + k + ',\'lebih\',\'' + esc(l.nama) + '\')">×</button></div>'; }).join('') +
-      '<div class="mut" style="font-size:12px;margin:2px 0 6px">Barang lebihnya ada di ' + asal + ' ini?</div><div class="rowa" style="margin-top:0">' +
-      (ada ? '<button class="btn sm rowb' + (md === 'po' ? ' on' : '') + '" onclick="lebihMode_(' + i + ',' + k + ',\'po\')">Ada di ' + asal + '</button>' : '') +
-      '<button class="btn sm rowb' + (md === 'luar' ? ' on' : '') + '" onclick="lebihMode_(' + i + ',' + k + ',\'luar\')">Tidak ada · cari barang</button></div>';
-    if (md === 'po') h += '<div class="prt"><select id="lb' + i + '_' + k + '" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)">' + it.lebihOpsi.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '</select><input type="number" inputmode="numeric" min="1" id="lq' + i + '_' + k + '" placeholder="pcs"></div>' +
-      '<button class="btn" style="width:100%;margin-top:6px" onclick="addLebih_(' + i + ',' + k + ')">+ Tambah barang lebih di ' + esc(it.label || it.kc) + '</button>';
-    else h += '<input class="inp" id="lc' + i + '_' + k + '" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit" autocomplete="off" placeholder="Ketik bebas, mis. sprei 180 20 polos hitam" value="' + esc(c.lq[it.kc] || '') + '" oninput="cariLebih_(' + i + ',' + k + ',this.value)">' +
-      '<div id="lr' + i + '_' + k + '" class="lres">' + lebihHasil_(i, k) + '</div>' +
-      '<div class="prt"><span id="lp' + i + '_' + k + '" style="flex:1;min-width:0;font-size:13px">' + (pl ? '<b>' + esc(pl.nama) + '</b><span class="mut" style="display:block;font-size:11px">' + esc(pl.sku) + '</span>' : '<span class="mut">Belum pilih barang</span>') + '</span><input type="number" inputmode="numeric" min="1" id="lq' + i + '_' + k + '" placeholder="pcs"></div>' +
-      '<button class="btn" style="width:100%;margin-top:6px" onclick="addLebihLuar_(' + i + ',' + k + ')">+ Tambah barang lebih di ' + esc(it.label || it.kc) + '</button>';
-    h += '<div class="mut" style="font-size:12px;margin-top:4px">Hasil cutting lebih dari pesanan; ikut dikirim ke gudang.</div></div>';
-  }
-  return h;
+  edNanti_(v, function () { edRe_(x.e, x.k); edCard_(); });
 }
-function gbrAksi_(i, k) { var it = itAt_(i, k), c = CART[i]; $('ak' + i + '_' + k).innerHTML = aksiHtml_(i, k); $('pv' + i + '_' + it.kc).innerHTML = prevHtml_(it, c.cnt[it.kc], c.final || !c.d.bolehSebagian, c.cacat[it.kc], c.tidak[it.kc]); }
-function aksi_(i, k, key) {
-  var c = CART[i], it = itAt_(i, k);
-  if (key === 'cacat' && it.qty === 1) { // qty 1: sekali tekan langsung cacat / batal
-    if (!c.cacat[it.kc] && !jadiQty_(it, c.cnt[it.kc])) { pesan_('Isi dulu barang jadinya, baru tandai cacat'); return; }
-    c.cacat[it.kc] = c.cacat[it.kc] ? 0 : 1; c.buka[it.kc] = ''; gbrAksi_(i, k); return;
-  }
-  c.buka[it.kc] = c.buka[it.kc] === key ? '' : key; gbrAksi_(i, k);
+/* ---- "+ Barang yang nggak ada di Surat Jalan" (nama ketik bebas) ---- */
+function edLuarHtml_(e) {
+  var E = EDS[e], asal = E.d.po ? 'PO' : 'Surat Jalan';
+  return '<div class="luar" id="lu_' + e + '">' + (E.luar.length ? E.luar.map(function (l, n) {
+    return '<div class="prt"><input class="nm" style="flex:1;min-width:0;text-align:left;font-size:14px;width:auto" autocapitalize="characters" placeholder="Nama barang, mis. SPREI 160 POLOS HITAM" value="' + esc(l.nama) + '" oninput="edLuarNama_(\'' + e + '\',' + n + ',this.value)">' +
+      '<input type="number" inputmode="numeric" min="1" placeholder="pcs" value="' + (l.qty || '') + '" oninput="EDS[\'' + e + '\'].luar[' + n + '].qty=Math.max(0,Math.floor(Number(this.value))||0)"><button class="x" aria-label="Hapus" onclick="edLuarDel_(\'' + e + '\',' + n + ')">×</button></div>' +
+      (E.loading ? '<div class="mut" style="font-size:12px;margin:2px 0 4px" id="ls_' + e + '_' + n + '">' + edLuarSt_(l) + '</div><div id="lr_' + e + '_' + n + '" class="lres"></div>' : '');
+  }).join('') + '<div class="mut" style="font-size:12px;margin-top:4px">Ikut ke gudang & dihitung output; ditandai <b>di luar ' + asal + '</b> untuk Admin Penjahit.</div>' : '') +
+    '<button type="button" class="btn" style="width:100%;margin-top:6px;border-style:dashed" onclick="edLuarAdd_(\'' + e + '\')">+ Barang yang nggak ada di ' + asal + '</button></div>';
 }
-/* ---- Tidak ada (06/12) ---- */
-function tdkLabel_(a) { a = String(a || ''); return /^BAHAN HABIS$/i.test(a) ? 'Bahan habis' : /^TIDAK TERPOTONG$/i.test(a) ? 'Tidak terpotong' : /^LAINNYA/i.test(a) ? 'Lainnya: ' + a.replace(/^LAINNYA:?\s*/i, '') : a; }
-function tdkMaks_(it) { return Math.min.apply(null, it.parts.map(function (p) { return Math.floor(p.max / (p.per || 1)); })); }
-function setTidakN_(i, k, v) {
-  var c = CART[i], it = itAt_(i, k), mx = tdkMaks_(it), n = Math.floor(Number(v)); if (!isFinite(n) || n < 0) n = 0; if (n > mx) { n = mx; pesan_('Maksimal ' + mx); }
-  var td = c.tidak[it.kc] || {}; c.tidak[it.kc] = { qty: n, alasan: td.alasan || '' }; if (!n) delete c.tidak[it.kc];
-  it.parts.forEach(function (p) { var b = p.max - n * p.per; if ((c.cnt[it.kc][p.key] || 0) > b) c.cnt[it.kc][p.key] = b; var el = document.querySelector('input[data-i="' + i + '"][data-kc="' + it.kc + '"][data-k="' + p.key + '"]'); if (el) el.value = c.cnt[it.kc][p.key]; });
-  var mxj = jadiQty_(it, c.cnt[it.kc]); if ((c.cacat[it.kc] || 0) > mxj) c.cacat[it.kc] = mxj;
-  gbrAksi_(i, k);
-}
-function setTidakA_(i, k, a) { var c = CART[i], it = itAt_(i, k), td = c.tidak[it.kc]; if (!td) return; td.alasan = a === 'LAINNYA' ? 'LAINNYA: ' : a; gbrAksi_(i, k); if (a === 'LAINNYA' && $('ta' + i + '_' + k)) $('ta' + i + '_' + k).focus(); }
-function setTidakL_(i, k, v) { var c = CART[i], it = itAt_(i, k), td = c.tidak[it.kc]; if (!td) return; td.alasan = 'LAINNYA: ' + v; var e = $('pv' + i + '_' + it.kc); if (e) e.innerHTML = prevHtml_(it, c.cnt[it.kc], c.final || !c.d.bolehSebagian, c.cacat[it.kc], td); }
-function tdkKirim_(c) { var o = {}, sal = ''; Object.keys(c.tidak || {}).forEach(function (kc) { var t = c.tidak[kc]; if (!t || !t.qty) return; var a = String(t.alasan || '').trim(); if (!a || /^LAINNYA:?\s*.{0,2}$/i.test(a)) sal = sal || c.d.ids + ' ' + kc; o[kc] = { qty: t.qty, alasan: a }; }); return { o: o, salah: sal }; }
-function setCacatN_(i, k, v) { var c = CART[i], it = itAt_(i, k), mx = jadiQty_(it, c.cnt[it.kc]), n = Math.floor(Number(v)); if (!isFinite(n) || n < 0) n = 0; if (n > mx) { n = mx; pesan_('Maksimal ' + mx + ' (barang jadi)'); } c.cacat[it.kc] = n; gbrAksi_(i, k); }
-function hapusL_(i, k, jenis, nama) { var c = CART[i], it = itAt_(i, k); c[jenis] = c[jenis].filter(function (l) { return !(l.kc === it.kc && l.nama === nama); }); gbrAksi_(i, k); }
-function addSalah_(i, k) {
-  var c = CART[i], it = itAt_(i, k), nm = String($('sn' + i + '_' + k).value || '').trim().toUpperCase().replace(/\s+/g, '_'), q = Math.floor(Number($('sq' + i + '_' + k).value));
-  if (!nm || !(q > 0)) { pesan_('Tulis nama barang yang salah dan isi jumlahnya'); return; }
-  var ada = c.salah.filter(function (l) { return l.kc === it.kc && l.nama === nm; })[0];
-  if (ada) ada.qty += q; else c.salah.push({ kc: it.kc, label: it.label || it.kc, nama: nm, qty: q });
-  gbrAksi_(i, k);
-}
-function lebihMode_(i, k, m) { var c = CART[i], it = itAt_(i, k); c.lmode[it.kc] = m; gbrAksi_(i, k); if (m === 'luar' && $('lc' + i + '_' + k)) $('lc' + i + '_' + k).focus(); }
-var LCARI = { t: 0, n: 0 };
-function lebihHasil_(i, k) {
-  var c = CART[i], it = itAt_(i, k), r = c.lhasil[it.kc];
-  if (!r) return '';
-  if (r.memuat) return '<div class="mut" style="padding:6px 2px">Mencari…</div>';
-  if (r.error) return '<div class="mut" style="padding:6px 2px;color:var(--bad)">' + esc(r.error) + '</div>';
-  if (!r.list.length) return '<div class="mut" style="padding:6px 2px">Tidak ada barang yang cocok. Coba kata lain (mis. motif saja).</div>';
-  return r.list.map(function (x, n) { return '<button class="lpick" onclick="pilihLebih_(' + i + ',' + k + ',' + n + ')"><b>' + esc(x.nama) + '</b><span>' + esc(x.sku) + '</span></button>'; }).join('') + (r.total > r.list.length ? '<div class="mut" style="font-size:12px;padding:4px 2px">' + r.total + ' cocok, tampil ' + r.list.length + '. Ketik lebih spesifik.</div>' : '');
-}
-function cariLebih_(i, k, q) { // jeda 300 ms; hanya daftar hasil yang digambar ulang (fokus & ketikan tetap)
-  var c = CART[i], it = itAt_(i, k), n = ++LCARI.n; c.lq[it.kc] = q; clearTimeout(LCARI.t);
-  if (String(q).replace(/[\s_\-.]/g, '').length < 2) { c.lhasil[it.kc] = null; $('lr' + i + '_' + k).innerHTML = ''; return; }
-  LCARI.t = setTimeout(function () {
-    c.lhasil[it.kc] = { memuat: true }; $('lr' + i + '_' + k).innerHTML = lebihHasil_(i, k);
-    api('bcari', { token: ST.token, q: q }).then(function (r) { if (n !== LCARI.n) return; c.lhasil[it.kc] = { list: r.list || [], total: r.total || 0 }; if ($('lr' + i + '_' + k)) $('lr' + i + '_' + k).innerHTML = lebihHasil_(i, k); })
-      .catch(function (e) { if (n !== LCARI.n) return; c.lhasil[it.kc] = { error: e.message, list: [] }; if ($('lr' + i + '_' + k)) $('lr' + i + '_' + k).innerHTML = lebihHasil_(i, k); });
+/* Loading (11/12): nama barang di luar SJ dirapikan ke nama Data_Base (Gudang butuh SKU). Ketik -> hasil cari (bcari) -> ketuk. */
+function edLuarSt_(l) { return l.sku ? '<span style="color:var(--ok)">✓ Data Base: ' + esc(l.sku) + '</span>' : '<span style="color:var(--status-warning)">Belum cocok dengan Data Base — ketik nama lalu pilih dari hasil cari.</span>'; }
+var LUC = { t: 0, n: 0 };
+function edLuarNama_(e, n, v) {
+  var E = EDS[e], l = E.luar[n]; l.nama = v; l.sku = ''; if (!E.loading) return;
+  var st = $('ls_' + e + '_' + n); if (st) st.innerHTML = edLuarSt_(l);
+  var box = $('lr_' + e + '_' + n), id = ++LUC.n; clearTimeout(LUC.t);
+  if (String(v).replace(/[\s_\-.]/g, '').length < 2) { box.innerHTML = ''; return; }
+  LUC.t = setTimeout(function () {
+    box.innerHTML = '<div class="mut" style="padding:4px 2px">Mencari…</div>';
+    api('bcari', { token: ST.token, q: v }).then(function (r) {
+      if (id !== LUC.n) return; var L = (r.list || []).slice(0, 6);
+      box.innerHTML = L.length ? L.map(function (x, j) { return '<button type="button" class="lpick" data-n="' + esc(x.nama) + '" data-s="' + esc(x.sku) + '" onclick="edLuarPilih_(\'' + e + '\',' + n + ',this)"><b>' + esc(x.nama) + '</b><span>' + esc(x.sku) + '</span></button>'; }).join('') : '<div class="mut" style="padding:4px 2px">Tidak ada yang cocok. Coba kata lain (mis. motif saja).</div>';
+    }).catch(function (er) { if (id === LUC.n) box.innerHTML = '<div class="mut" style="color:var(--bad)">' + esc(er.message) + '</div>'; });
   }, 300);
 }
-function pilihLebih_(i, k, n) { var c = CART[i], it = itAt_(i, k), x = c.lhasil[it.kc].list[n]; c.lpilih[it.kc] = x; $('lp' + i + '_' + k).innerHTML = '<b>' + esc(x.nama) + '</b><span class="mut" style="display:block;font-size:11px">' + esc(x.sku) + '</span>'; $('lq' + i + '_' + k).focus(); }
-function addLebihLuar_(i, k) {
-  var c = CART[i], it = itAt_(i, k), x = c.lpilih[it.kc], q = Math.floor(Number($('lq' + i + '_' + k).value));
-  if (!x) { pesan_('Cari lalu pilih barangnya dulu'); return; }
-  if (!(q > 0)) { pesan_('Isi jumlah barang lebih'); return; }
-  var ada = c.lebih.filter(function (l) { return l.kc === it.kc && l.nama === x.nama; })[0];
-  if (ada) ada.qty += q; else c.lebih.push({ kc: it.kc, label: it.label || it.kc, nama: x.nama, qty: q, luar: (it.lebihOpsi || []).indexOf(x.nama) < 0 });
-  c.lpilih[it.kc] = null; c.lq[it.kc] = ''; c.lhasil[it.kc] = null; gbrAksi_(i, k);
+function edLuarPilih_(e, n, b) { var l = EDS[e].luar[n]; l.nama = b.dataset.n; l.sku = b.dataset.s; $('lu_' + e).outerHTML = edLuarHtml_(e); }
+function edLuarAdd_(e) { EDS[e].luar.push({ nama: '', qty: 1 }); $('lu_' + e).outerHTML = edLuarHtml_(e); var ins = $('lu_' + e).querySelectorAll('input.nm'); if (ins.length) ins[ins.length - 1].focus(); }
+function edLuarDel_(e, n) { EDS[e].luar.splice(n, 1); $('lu_' + e).outerHTML = edLuarHtml_(e); }
+function edMode_(e, f) { var E = EDS[e]; E.final = f; if (!f) E.d.items.forEach(function (it) { E.pilih[it.kc] = !!E.loading; /* penjahit: pilih dulu; Loading: buang yang belum datang */ }); edGbr_(e); }
+function edGbr_(e) { var el = $('ed_' + e); if (el) el.innerHTML = EDS[e].d.items.map(function (it, k) { return edBox_(e, k); }).join(''); var h = $('eh_' + e); if (h) h.innerHTML = edHint_(e); }
+function edHint_(e) { var E = EDS[e]; return !edFinal_(E) ? (E.loading ? '<b>Kirim sebagian:</b> hilangkan centang KC yang belum datang; sisanya dikirim penjahit nanti (kiriman ke-2).' : '<b>Kirim sebagian:</b> centang dulu KC yang dikirim sekarang, lalu atur jumlahnya.') : ''; }
+function edReset_(e) { var E = EDS[e], f = E.final, lu = E.luar; edInit_(E); E.final = f; E.luar = lu; edGbr_(e); }
+function panduan_() {
+  var d = $('dt'); if (!d) { d = document.createElement('div'); d.id = 'dt'; document.body.appendChild(d); d.onclick = function (ev) { if (ev.target === d) edTutupDet_(); }; }
+  d.innerHTML = '<div class="dtc"><div class="kch"><b>Panduan update selesai</b><button class="x" style="margin-left:auto" aria-label="Tutup" onclick="edTutupDet_()">×</button></div><div style="font-size:14px;line-height:1.5">' +
+    '<p><b>1. Pilih cara kirim</b> di atas: kirim semua / sebagian, dijemput driver / diantar sendiri.</p>' +
+    '<p><b>2. Angka di samping nama</b> = jumlah barang utuh yang dikirim (awal = semua). Tekan <b>−</b> bila barang <b>tidak ada</b> (tidak terpotong dari cutting). Tekan <b>+</b> bila ada barang <b>lebih</b>.</p>' +
+    '<p><b>3. Detail</b> (per KC / baris) untuk komponen: <b>+ Lebih</b> (komponen tambahan), <b>− Kurang</b> (komponen hilang / tidak jadi), <b>Cacat</b> (tetap dikirim, dicatat cacat).</p>' +
+    '<p><b>4. Barang yang nggak ada di Surat Jalan</b>: tulis namanya & jumlahnya. Ikut ke gudang, nanti dirapikan Loading.</p>' +
+    '<p><b>Kirim sebagian</b>: centang KC yang dikirim sekarang; sisanya dikirim nanti dengan lembar Kuning (kiriman terakhir).</p>' +
+    '<p class="mut">Sprei dibentuk otomatis: SPREI lengkap, sisanya jadi SPSAJA / SET / SARBAN / SARGUL.</p></div><button class="btn pri" style="width:100%" onclick="edTutupDet_()">Mengerti</button></div>';
+  d.className = 'on';
 }
-function addLebih_(i, k) {
-  var c = CART[i], it = itAt_(i, k), nm = $('lb' + i + '_' + k).value, q = Math.floor(Number($('lq' + i + '_' + k).value));
-  if (!nm || !(q > 0)) { pesan_('Pilih barang dan isi jumlah lebih'); return; }
-  var ada = c.lebih.filter(function (l) { return l.kc === it.kc && l.nama === nm; })[0];
-  if (ada) ada.qty += q; else c.lebih.push({ kc: it.kc, label: it.label || it.kc, nama: nm, qty: q });
-  gbrAksi_(i, k);
-}
-function setCacat_(el) {
-  var c = CART[+el.dataset.i], it = c.d.items.filter(function (x) { return x.kc === el.dataset.kc; })[0], v = Math.floor(Number(el.value));
-  c.cacat[it.kc] = isFinite(v) && v > 0 ? v : 0;
-  $('pv' + el.dataset.i + '_' + it.kc).innerHTML = prevHtml_(it, c.cnt[it.kc], true, c.cacat[it.kc], c.tidak[it.kc]);
-}
-function setFinal_(i, f) { CART[i].final = f; CART[i].d.items.forEach(function (it) { var el = $('pv' + i + '_' + it.kc); if (el) el.innerHTML = prevHtml_(it, CART[i].cnt[it.kc], f, CART[i].cacat[it.kc], CART[i].tidak[it.kc]); }); }
-function setCnt_(el) {
-  var c = CART[+el.dataset.i], it = c.d.items.filter(function (x) { return x.kc === el.dataset.kc; })[0], p = it.parts.filter(function (x) { return x.key === el.dataset.k; })[0];
-  var v = Math.floor(Number(el.value)); if (!isFinite(v) || v < 0) v = 0; if (v > p.max) { v = p.max; el.value = v; }
-  var tq = (c.tidak[it.kc] || {}).qty || 0; if (tq && v > p.max - tq * p.per) { v = p.max - tq * p.per; el.value = v; pesan_(tq + ' pcs ditandai tidak ada. Maksimal ' + v + '; ubah dulu "Tidak ada" bila barangnya ternyata ada.'); }
-  c.cnt[it.kc][p.key] = el.value === '' ? 0 : v;
-  var mxj = jadiQty_(it, c.cnt[it.kc]); if ((c.cacat[it.kc] || 0) > mxj) { c.cacat[it.kc] = mxj; var k0 = c.d.items.indexOf(it); if ($('ak' + el.dataset.i + '_' + k0)) $('ak' + el.dataset.i + '_' + k0).innerHTML = aksiHtml_(+el.dataset.i, k0); }
-  $('pv' + el.dataset.i + '_' + it.kc).innerHTML = prevHtml_(it, c.cnt[it.kc], c.final || !c.d.bolehSebagian, c.cacat && c.cacat[it.kc], c.tidak[it.kc]);
-}
-function penuh_(i) { var c = CART[i]; c.tidak = {}; c.d.items.forEach(function (it) { it.parts.forEach(function (p) { c.cnt[it.kc][p.key] = p.max; }); }); proses_(); }
 function hasilSheet_(judul, rows) {
   var ok = rows.filter(function (r) { return r.ok; }).map(function (r) { return r.ids; });
   CART = CART.filter(function (c) { return ok.indexOf(c.d.ids) < 0; }); drawCart();
@@ -936,11 +999,11 @@ function kirimTerima_() {
     .catch(function (e) { tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
 }
 function kirimSelesai_() {
-  var S0 = CART.filter(function (c) { return c.d.aksi === 'SELESAI'; }), kosong = S0.map(function (c) { return tdkKirim_(c).salah; }).filter(String)[0];
-  if (kosong) { pesan_('Pilih alasan "Tidak ada" dulu (' + kosong + '): Bahan habis / Tidak terpotong / Lainnya + tulis alasannya.', 4500); return; }
-  var S = S0, lb = function (c) { return c.lebih.map(function (l) { var o = { kc: l.kc, nama: l.nama, qty: l.qty }; if (l.luar) o.luar = true; return o; }); };
-  var L = S.filter(function (c) { return !c.d.po; }).map(function (c) { return { ids: c.d.ids, ref: c.ref, final: c.d.bolehSebagian ? c.final : true, kirimSendiri: !!c.sendiri, hasil: c.cnt, cacat: c.cacat, tidak: tdkKirim_(c).o, lebih: lb(c) }; });
-  var M = S.filter(function (c) { return c.d.po; }).map(function (c) { return { mkl: c.d.ids, ref: c.ref, kirimSendiri: !!c.sendiri, hasil: c.cnt, cacat: c.cacat, tidak: tdkKirim_(c).o, lebih: lb(c), salah: (c.salah || []).map(function (l) { return { kc: l.kc, nama: l.nama, qty: l.qty }; }) }; });
+  var S = CART.filter(function (c) { return c.d.aksi === 'SELESAI'; }), sal = S.map(edSalah_).filter(String)[0];
+  if (sal) { pesan_(sal, 4500); return; }
+  /* 11/12: payload dari editor baru (edPayload_): hasil per komponen + cacat utuh/komponen + tidak ada + lebih (+ di luar SJ: bebas) */
+  var L = S.filter(function (c) { return !c.d.po; }).map(function (c) { return Object.assign({ ids: c.d.ids, ref: c.ref, kirimSendiri: !!c.sendiri }, edPayload_(c)); });
+  var M = S.filter(function (c) { return c.d.po; }).map(function (c) { var p = edPayload_(c); delete p.final; return Object.assign({ mkl: c.d.ids, ref: c.ref, kirimSendiri: !!c.sendiri }, p); });
   $('goS').disabled = true;
   Promise.all([L.length ? api('jselesai', { token: ST.token, list: L }) : Promise.resolve({ hasil: [] }), M.length ? api('mselesai', { token: ST.token, list: M }) : Promise.resolve({ hasil: [] })]) /* 06/12: bersamaan */
     .then(function (rr) { hasilSheet_('Hasil jahit terkirim', rr[0].hasil.concat(rr[1].hasil)); })
@@ -1032,47 +1095,92 @@ function dbatal_(ids) {
   $('goB').onclick = function () { $('goB').disabled = true; api('dbatal', { token: ST.token, ids: ids, alasan: $('dba').value }).then(function (r) { tampil(true, r.ket); JOBS = null; loadJobs_(); }).catch(function (e) { tampil(false, e.message); }); };
 }
 
-/* ---------- Mode Loading (PIC Loading di gudang) ----------
- * Scan QR Surat Jalan atau label barang -> lcek -> daftar kiriman yang menuju gudang & barangnya -> isi Diterima / Reject
- * (awal = jumlah kiriman, reject 0) -> Konfirmasi (lkonfirm, ref unik). Hasil masuk tab "Stock diloading" di Web App Gudang. */
-var LD = null, LREC = [];
-function rcL_() { if ($('rc')) $('rc').innerHTML = LREC.length ? '<div class="lbl">Diterima sesi ini</div>' + LREC.map(function (r) { return '<div class="card" style="padding:12px"><b>' + esc(r.ids) + '</b> <span class="mut">· ' + esc(r.jam) + '</span><div class="mut">diterima ' + r.terima + (r.reject ? ' · reject ' + r.reject : '') + (r.selisih ? ' · selisih ' + r.selisih : '') + (r.selesai ? ' · IDS selesai' : '') + '</div></div>'; }).join('') : ''; }
-function ldgCek(kode) {
-  busy = true; if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
-  api('lcek', { token: ST.token, kode: kode }).then(function (r) {
-    LD = { d: r, ref: newRef_(), pakai: {}, v: {} };
-    r.kirim.forEach(function (k) { LD.pakai[k.ke] = true; k.barang.forEach(function (b) { LD.v[k.ke + '|' + b.kc + '|' + b.nama] = { terima: b.qty - (b.cacat || 0), reject: b.cacat || 0 }; /* cacat dari penjahit langsung terisi di Reject (28/11) */ }); });
-    ldgForm_();
-  }).catch(function (e) { last.t = Date.now(); tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
+/* ---------- Mode Loading (11/12): 2 langkah ----------
+ * 1. SCAN TERIMA  : scan Surat Jalan / label -> lterima -> kiriman DI_LOADING (barang sudah di Loading, BELUM ke Gudang). Kamera tetap
+ *                   jalan, bisa scan beruntun. Ulang scan = aman ("sudah diterima").
+ * 2. PROSES IDS   : daftar di bawah kamera (lantre). Buka -> layar sama dengan penjahit (utuh +/−, Detail, di luar SJ) terisi update
+ *                   penjahit; PIC Loading memperbaiki jumlah / kondisi, boleh ganti kirim semua <-> sebagian (kiriman ke-1), merapikan
+ *                   nama barang di luar SJ ke Data Base -> "Kirim ke Gudang" (lproses). Angka Loading = final (gudang, output, upah). */
+var LD = null, LREC = [], LANTRE = null;
+function rcL_() {
+  if ($('lpro')) $('lpro').innerHTML = '<div class="lbl" style="display:flex;align-items:center">Proses IDS' + (LANTRE ? ' (' + LANTRE.length + ')' : '') + '<button class="chip" style="margin-left:auto;padding:4px 12px;font-size:12px" onclick="ldgAntre_()">Muat ulang</button></div>' +
+    (!LANTRE ? '<div class="mut" style="padding:4px 2px 10px">Memuat…</div>' : !LANTRE.length ? '<div class="mut" style="padding:4px 2px 10px">Belum ada IDS yang menunggu diproses. Scan terima dulu saat barang sampai.</div>' :
+      LANTRE.map(function (x) { return '<div class="card it" style="padding:12px;display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><b>' + esc(x.ids) + '</b><div class="mut">' + esc(x.nama) + ' · ' + esc(x.kode) + ' · kiriman ' + x.kiriman.join(', ') + ' · ' + x.pcs + ' pcs</div><div class="mut" style="font-size:11px">diterima ' + esc(String(x.pada).slice(5, 16)) + '</div></div><button class="btn sm pri" data-ids="' + esc(x.ids) + '" onclick="ldgBuka_(this.dataset.ids)">Proses</button></div>'; }).join(''));
+  if ($('rc')) $('rc').innerHTML = LREC.length ? '<div class="lbl">Scan sesi ini</div>' + LREC.map(function (r) { return '<div class="card" style="padding:10px 12px"><b>' + esc(r.ids) + '</b> <span class="mut">· ' + esc(r.jam) + '</span> <span class="tag' + (r.st === 'kirim' ? '' : r.st === 'gagal' ? ' s' : '') + '">' + (r.st === 'kirim' ? '⏳ menyimpan…' : r.st === 'gagal' ? '✗ gagal' : r.st === 'gudang' ? '✓ ke Gudang' : '✓ diterima Loading' + (r.ulang ? ' (sudah)' : '')) + '</span><div class="mut">' + esc(r.ket || '') + '</div></div>'; }).join('') : '';
+}
+function ldgAntre_() { api('lantre', { token: ST.token }).then(function (r) { LANTRE = r.list || []; rcL_(); }).catch(function (e) { LANTRE = LANTRE || []; rcL_(); pesan_(e.message, 3500); }); }
+function ldgCek(kode) { /* langkah 1: tidak menunggu, layar tidak tertutup */
+  if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  last = { kc: kode, t: Date.now() + 6000 };
+  var r0 = { ids: kode, st: 'kirim', jam: new Date().toTimeString().slice(0, 5) }; LREC.unshift(r0); LREC = LREC.slice(0, 10); rcL_();
+  api('lterima', { token: ST.token, kode: kode }).then(function (r) {
+    r0.ids = r.ids; r0.st = 'ok'; r0.ulang = r.ulang; r0.ket = r.nama + ' · kiriman ' + r.kiriman.join(', ') + ' · ' + r.pcs + ' pcs · tinggal Proses IDS'; kilat_(r.ids + (r.ulang ? ' sudah diterima' : ' diterima Loading')); ldgAntre_();
+  }).catch(function (e) { r0.st = 'gagal'; r0.ket = e.message; rcL_(); if (/Token|Sesi|masuk lagi/i.test(e.message)) tampil(false, e.message, true); else pesan_(kode + ': ' + e.message, 4500); });
+}
+function ldgBuka_(ids) {
+  busy = true; $('sh').innerHTML = '<div class="sheetx"><div class="mut">Memuat ' + esc(ids) + '…</div></div>'; $('ov').className = 'on';
+  api('lform', { token: ST.token, ids: ids }).then(function (r) {
+    var E = { d: r, final: r.final, luar: [], loading: true, ref: newRef_() }; edInit_(E);
+    r.items.forEach(function (it) { if (it.awal) edDariAwal_(E, it, it.awal); });
+    E.p0 = JSON.stringify(edPayload_(E)); EDS = { L: E }; LD = E; ldgForm_();
+  }).catch(function (e) { tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
+}
+/** Isian editor dari hasil update penjahit yang tercatat (awalKoreksi_): kebalikan edHit_. */
+function edDariAwal_(E, it, aw) {
+  var fin = edFinal_(E), cnt = aw.cnt || {}, td = aw.tidak ? aw.tidak.qty : 0, a = E.adj[it.kc] = {}, nm = String(it.nama).toUpperCase(), multi = it.parts.length > 1 || it.parts[0].per > 1;
+  var U = fin ? Math.max(0, it.u0 - td) : Math.min(it.u0, Math.min.apply(null, it.parts.map(function (p) { return Math.floor((cnt[p.key] || 0) / p.per); })));
+  if (!fin) E.pilih[it.kc] = it.parts.some(function (p) { return (cnt[p.key] || 0) > 0; }) || (aw.lebih || []).length > 0;
+  it.parts.forEach(function (p) { var d = (cnt[p.key] || 0) - U * p.per; if (d > 0) edA_(E, it, p.key).p = d; else if (d < 0) edA_(E, it, p.key).m = -d; });
+  var bag = function (n) { var x = String(n).toUpperCase(), pt = it.parts.filter(function (p) { return String(p.nama).toUpperCase() === x; })[0]; if (pt) return [pt.key];
+    var sb = it.parts.filter(function (p) { return p.key === 'SARBAN'; })[0], sg = it.parts.filter(function (p) { return p.key === 'SARGUL'; })[0];
+    return sb && sg && x === 'SET_' + String(sb.nama).toUpperCase().replace(/^SARBAN_/, '') ? ['SARBAN', 'SARGUL'] : null; };
+  (aw.lebih || []).forEach(function (l) {
+    var x = String(l.nama).toUpperCase(), b = bag(x);
+    if (x === nm && !l.bebas) U += l.qty; else if (b && !l.bebas) b.forEach(function (k) { edA_(E, it, k).p += l.qty; }); else E.luar.push({ nama: l.nama, qty: l.qty, sku: '' });
+  });
+  (aw.cacatRows || []).forEach(function (c) {
+    var x = String(c.nama).toUpperCase(), b = x === nm ? (multi ? null : [it.parts[0].key]) : bag(x);
+    if (x === nm && multi) edA_(E, it, '_U').c += c.qty; else if (b) b.forEach(function (k) { edA_(E, it, k).c += c.qty; });
+  });
+  E.u[it.kc] = U;
 }
 function ldgForm_() {
-  var d = LD.d;
-  $('sh').innerHTML = '<div class="sheetx"><div class="mut" style="letter-spacing:.08em;font-weight:600">TERIMA DI GUDANG</div><div class="kp" style="margin-top:4px">' + esc(d.ids) + '</div><div class="mut">' + esc(d.nama) + ' · ' + esc(d.kode) + '</div>' +
-    d.kirim.map(function (k) {
-      return '<div class="kcbox"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ' + (LD.pakai[k.ke] ? 'checked' : '') + ' onchange="LD.pakai[' + k.ke + ']=this.checked"><b>Kiriman ' + k.ke + ' · lembar ' + esc(k.lembar) + '</b></label><div class="mut" style="font-size:12px">' + (k.metode === 'ANTAR_SENDIRI' ? 'diantar penjahit' : k.jemputOleh ? 'dijemput ' + esc(k.jemputOleh) : 'belum discan jemput') + ' · ' + k.total + ' pcs</div>' +
-        k.barang.map(function (b) {
-          var key = k.ke + '|' + b.kc + '|' + b.nama, v = LD.v[key];
-          return '<div class="kcbox"><div style="word-break:break-word"><b>' + esc(b.nama) + '</b>' + (b.kp === 'LEMPENGAN' ? ' <span class="tag">LEMPENGAN</span>' : '') + '</div><div class="mut" style="font-size:12px">' + esc(b.sku || 'SKU belum ada di Data Base') + ' · ' + esc(b.kc) + ' · dikirim <b>' + b.qty + '</b>' + (b.lebih ? ' <span class="tag s">termasuk ' + b.lebih + ' barang lebih</span>' : '') + (b.cacat ? ' <span class="tag c">termasuk ' + b.cacat + ' cacat dari penjahit</span>' : '') + '</div>' +
-            '<div class="prt"><label>Diterima baik</label><input type="number" inputmode="numeric" min="0" max="' + b.qty + '" value="' + v.terima + '" data-key="' + esc(key) + '" data-f="terima" oninput="ldgSet_(this,' + b.qty + ')"></div>' +
-            '<div class="prt"><label>Reject (ke Defect)</label><input type="number" inputmode="numeric" min="0" max="' + b.qty + '" value="' + v.reject + '" data-key="' + esc(key) + '" data-f="reject" oninput="ldgSet_(this,' + b.qty + ')"></div>' +
-            '<div class="pv" id="ls_' + esc(key) + '">' + ldgSel_(b.qty, v) + '</div></div>';
-        }).join('') + (k.kurang.length ? '<div class="pv"><span class="k">Kurang dari penjahit: ' + k.kurang.map(function (x) { return x.qty + ' ' + esc(x.nama); }).join(', ') + '</span></div>' : '') + '</div>';
-    }).join('') +
-    '<input class="inp" id="lcat" style="font-size:15px;text-align:left;margin-top:6px" maxlength="200" placeholder="Catatan (opsional)">' +
-    '<div class="row"><button class="btn" style="flex:1" onclick="last.t=Date.now();tutup()">Batal</button><button class="btn pri" style="flex:2" id="goL" onclick="ldgKirim_()">Konfirmasi diterima</button></div></div>';
-  $('ov').className = 'on';
+  var E = LD, d = E.d, h = '<div class="sheetx"><div class="kch"><div><div class="mut" style="letter-spacing:.08em;font-weight:600">PROSES IDS · LOADING</div><div class="kp" style="margin:2px 0 0">' + esc(d.ids) + '</div></div><button class="chip" style="margin-left:auto;padding:6px 13px" aria-label="Panduan" onclick="panduanL_()">?</button></div><div class="mut">' + esc(d.nama) + ' · ' + esc(d.kode) + ' · kiriman ke-' + d.ke + (d.metode === 'ANTAR_SENDIRI' ? ' · diantar penjahit' : '') + '</div>';
+  var lain = d.kirim.filter(function (k) { return !d.bisaUbah || k.ke !== d.ke; });
+  if (lain.length) h += lain.map(function (k) { return '<div class="kcbox"><b>Kiriman ' + k.ke + ' · lembar ' + esc(k.lembar) + '</b> <span class="mut">· ' + k.total + ' pcs · dikirim apa adanya</span><div class="pv">' + k.barang.map(function (b) { return '<b>' + b.qty + '</b> ' + esc(b.nama) + (b.cacat ? ' <span class="k">(cacat ' + b.cacat + ')</span>' : ''); }).join('<br>') + '</div></div>'; }).join('');
+  if (d.bisaUbah) {
+    h += (d.bolehSebagian ? '<div class="seg2"><label class="opt"><input type="radio" name="lf" ' + (E.final ? 'checked' : '') + ' onchange="edMode_(\'L\',true)"><span><b>Kirim semua</b><br><span class="mut">kiriman terakhir</span></span></label><label class="opt"><input type="radio" name="lf" ' + (E.final ? '' : 'checked') + ' onchange="edMode_(\'L\',false)"><span><b>Kirim sebagian</b><br><span class="mut">sisanya kiriman ke-2</span></span></label></div>'
+      : '<div class="opt"><span><b>Kiriman terakhir</b> (lembar ' + esc(d.lembar) + ').</span></div>') +
+      '<div class="mut" style="font-size:12px;margin-top:8px">Barang di luar Surat Jalan — rapikan namanya sesuai Data Base:</div>' + edLuarHtml_('L') +
+      '<div class="mut" id="eh_L" style="font-size:13px;margin-top:8px">' + edHint_('L') + '</div><div id="ed_L">' + d.items.map(function (it, k) { return edBox_('L', k); }).join('') + '</div>' +
+      '<button class="btn sm" style="width:100%;margin-top:4px" onclick="ldgUlang_()">Kembalikan ke update penjahit</button>';
+  }
+  h += '<input class="inp" id="lcat" style="font-size:15px;text-align:left;margin-top:8px" maxlength="150" placeholder="Catatan (opsional)">' +
+    '<div class="row"><button class="btn" style="flex:1" onclick="last.t=Date.now();tutup()">Tutup</button><button class="btn pri" style="flex:2" id="goL" onclick="ldgKirim_()">Kirim ke Gudang</button></div></div>';
+  $('sh').innerHTML = h; $('ov').className = 'on'; busy = true;
 }
-function ldgSel_(q, v) { var s = q - (Number(v.terima) || 0) - (Number(v.reject) || 0); return s > 0 ? '<span class="k">Selisih ' + s + ' (tidak ada / hilang)</span>' : s < 0 ? '<span class="k">Melebihi jumlah kiriman</span>' : 'Cocok dengan kiriman'; }
-function ldgSet_(el, q) { var v = LD.v[el.dataset.key], n = Math.floor(Number(el.value)); if (!isFinite(n) || n < 0) n = 0; if (n > q) { n = q; el.value = n; } v[el.dataset.f] = el.value === '' ? 0 : n; document.getElementById('ls_' + el.dataset.key).innerHTML = ldgSel_(q, v); }
+function ldgUlang_() { ldgBuka_(LD.d.ids); }
+function panduanL_() {
+  var d = $('dt'); if (!d) { d = document.createElement('div'); d.id = 'dt'; document.body.appendChild(d); d.onclick = function (ev) { if (ev.target === d) edTutupDet_(); }; }
+  d.innerHTML = '<div class="dtc"><div class="kch"><b>Panduan Proses IDS</b><button class="x" style="margin-left:auto" aria-label="Tutup" onclick="edTutupDet_()">×</button></div><div style="font-size:14px;line-height:1.5">' +
+    '<p>Angka awal = <b>update penjahit</b>. Hitung barang yang benar-benar datang, lalu sesuaikan.</p><p><b>− / +</b> di samping nama: barang utuh tidak ada / lebih. <b>Detail</b>: komponen lebih, kurang, cacat (cacat masuk Defect).</p>' +
+    '<p><b>Kirim semua ↔ sebagian</b>: ubah bila yang datang tidak sesuai pilihan penjahit. Sebagian = penjahit bisa scan lagi untuk kiriman ke-2.</p><p><b>Barang di luar Surat Jalan</b>: pilih nama dari Data Base supaya Gudang dapat SKU-nya.</p>' +
+    '<p class="mut">Angka yang dikirim jadi angka final: stok Gudang, output, dan upah. Ditandai "Dikoreksi Loading" bila berbeda dari update penjahit.</p></div><button class="btn pri" style="width:100%" onclick="edTutupDet_()">Mengerti</button></div>';
+  d.className = 'on';
+}
 function ldgKirim_() {
-  var d = LD.d, kirim = d.kirim.filter(function (k) { return LD.pakai[k.ke]; }).map(function (k) { return { ke: k.ke, barang: k.barang.map(function (b) { var v = LD.v[k.ke + '|' + b.kc + '|' + b.nama]; return { kc: b.kc, nama: b.nama, terima: v.terima, reject: v.reject }; }) }; });
-  if (!kirim.length) { pesan_('Pilih minimal 1 kiriman'); return; }
-  $('goL').disabled = true;
-  api('lkonfirm', { token: ST.token, data: { ids: d.ids, ref: LD.ref, catatan: $('lcat').value, kirim: kirim } }).then(function (r) {
-    last = { kc: d.ids, t: Date.now() + 8000 }; // Surat Jalan masih di depan kamera: jangan langsung terbaca lagi
-    if (!r.ulang) LREC.unshift({ ids: d.ids, terima: r.terima, reject: r.reject, selisih: r.selisih, selesai: r.selesai, jam: new Date().toTimeString().slice(0, 5) }); LREC = LREC.slice(0, 8); rcL_();
-    tampil(true, d.ids + (r.ulang ? ' sudah tercatat.' : ' diterima: ' + r.terima + ' pcs' + (r.reject ? ', reject ' + r.reject : '') + (r.selisih ? ', selisih ' + r.selisih : '') + '. Lanjut ke tab "Stock diloading" di Web App Gudang.'));
-  }).catch(function (e) { tampil(false, e.message); });
+  var E = LD, d = E.d, sal = d.bisaUbah ? edSalah_(E) : ''; if (sal) { pesan_(sal, 4500); return; }
+  var data = { ids: d.ids, ref: E.ref, catatan: $('lcat').value };
+  if (d.bisaUbah) { var pl = edPayload_(E), fin = pl.final; data.ubah = JSON.stringify(pl) !== E.p0; delete pl.final; data.isi = pl; if (d.bolehSebagian) data.final = fin; }
+  var tanpa = d.bisaUbah ? E.luar.filter(function (l) { return l.qty > 0 && !l.sku; }).length : 0;
+  if (tanpa && !ldgKirim_.yakin) { ldgKirim_.yakin = true; pesan_(tanpa + ' barang di luar SJ belum cocok Data Base (Gudang tidak dapat SKU). Tekan Kirim lagi bila tetap lanjut.', 5000); return; }
+  ldgKirim_.yakin = false; $('goL').disabled = true;
+  api('lproses', { token: ST.token, data: data }).then(function (r) {
+    last = { kc: d.ids, t: Date.now() + 8000 };
+    LREC.unshift({ ids: d.ids, st: 'gudang', jam: new Date().toTimeString().slice(0, 5), ket: r.ulang ? 'sudah tercatat' : r.terima + ' pcs ke Gudang' + (r.reject ? ', reject ' + r.reject : '') + (r.dikoreksi ? ' · dikoreksi Loading' : '') + (r.gantiMode ? ' · jadi kirim ' + r.gantiMode.toLowerCase() : '') + (r.selesai ? ' · IDS selesai' : '') }); LREC = LREC.slice(0, 10);
+    tampil(true, d.ids + (r.ulang ? ' sudah tercatat.' : ' dikirim ke Gudang: ' + r.terima + ' pcs' + (r.reject ? ', reject ' + r.reject : '') + (r.dikoreksi ? ' (dikoreksi Loading)' : '') + '. Lanjut ke tab "Stock diloading" di Web App Gudang.'));
+    ldgAntre_();
+  }).catch(function (e) { $('goL').disabled = false; tampil(false, e.message, /Token|Sesi|masuk lagi/i.test(e.message)); });
 }
 /* ---------- Mode Terima PO (PIC Gudang PO) ----------
  * Scan QR PO Gudang (MKL) atau label barang PO -> gcek -> lembar kelengkapan: status penyesuaian besar (hijau Sudah dilengkapi /

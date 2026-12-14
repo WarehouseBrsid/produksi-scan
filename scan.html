@@ -791,8 +791,8 @@ function proses_() {
 /* Barang penyesuaian PO (dibuat Admin Produksi; menggantikan defect / salah cutting / kurang): ikut dikirim bersama MKL. */
 function gantiHtml_(it) {
   if (!it.ganti || !it.ganti.length) return '';
-  return '<div class="pv" style="border:1px dashed var(--pri);border-radius:10px;padding:6px 8px;margin:6px 0"><b style="color:var(--pri)">Barang penyesuaian</b> <span class="mut">(ikut dikirim)</span><br>' +
-    it.ganti.map(function (g) { return '<b>' + g.qty + '</b> ' + esc(g.nama) + ' <span class="mut">(ganti ' + esc(String(g.alasan).toLowerCase()) + ')</span>'; }).join('<br>') + '</div>';
+  return '<div class="pv" style="border:1px dashed var(--pri);border-radius:10px;padding:6px 8px;margin:6px 0"><b style="color:var(--pri)">Barang adjust</b> <span class="mut">(ikut dikirim)</span><br>' +
+    it.ganti.map(function (g) { return '<b>' + g.qty + '</b> ' + esc(g.nama) + ' <span class="mut">(ganti ' + esc(String(g.alasan).toLowerCase()) + (g.oleh ? ' · adjust dari ' + esc(g.oleh) : '') + ')</span>'; }).join('<br>') + '</div>';
 }
 /* ===== EDITOR UPDATE SELESAI (11/12, layar baru): IDS -> KC -> barang UTUH dulu, komponen baru di "Detail". =====
  * Fungsinya : penjahit cukup menekan +/− di samping nama barang (angka awal = jumlah utuh di Surat Jalan / PO). Hal yang jarang
